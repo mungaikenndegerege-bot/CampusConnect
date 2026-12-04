@@ -94,6 +94,29 @@
   <script src="/static/js/messaging.js"></script>
   <script src="/static/js/roommates.js"></script>
   <script src="/static/js/learning.js"></script>
+  <script src="/static/js/ai.js"></script>
+<!-- AI Study Assistant -->
+<div id='ai-widget'>
+  <button id='ai-toggle-btn' aria-label='Open AI Study Assistant' title='AI Study Assistant'>
+    <span class='ai-btn-icon'>🤖</span>
+    <span class='ai-btn-label'>Ask AI</span>
+  </button>
+  <div id='ai-chat-panel' style='display:none'>
+    <div class='ai-panel-header'>
+      <span>🤖 Study Assistant</span>
+      <button id='ai-close-btn' aria-label='Close'>✕</button>
+    </div>
+    <div id='ai-messages' class='ai-messages'>
+      <div class='ai-message ai-assistant'>
+        <p>Hi! I'm your AI study assistant. Ask me anything about your coursework, assignments or studies. 📚</p>
+      </div>
+    </div>
+    <div class='ai-input-row'>
+      <input id='ai-input' type='text' placeholder='Ask a study question...' autocomplete='off'>
+      <button id='ai-send-btn'>Send</button>
+    </div>
+  </div>
+</div>
 <footer id="app-footer">
   <div class="footer-columns">
     <div class="footer-col">

@@ -64,6 +64,10 @@ def create_app(config_overrides=None):
 
     from app.messaging import messaging_bp
     app.register_blueprint(messaging_bp)
+
+    from app.ai import ai_bp
+    app.register_blueprint(ai_bp, url_prefix='')
+
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
 
     @app.errorhandler(StorageError)

@@ -164,9 +164,43 @@ function openCommunityForm() {
     <div class="form-group"><label>Topic</label><select id="cf-topic"><option>General</option><option>Academic</option><option>Study Groups</option><option>Q&amp;A</option></select></div>
     <div class="form-group"><label>Title *</label><input type="text" id="cf-title" placeholder="Post title"></div>
     <div class="form-group"><label>Message *</label><textarea id="cf-body" placeholder="What's on your mind?"></textarea></div>
+    <div class="form-group">
+      <button type='button' id='polish-btn' class='btn-ai-polish'>✨ Polish with AI</button>
+      <div id='polish-status' style='font-size:0.8rem;color:#7657f6;min-height:18px;margin-top:4px'></div>
+    </div>
     <div class="form-group"><label style="font-size:.8rem;color:#9ca3af;margin-top:4px">&#128206; Attach image or file (optional, max 10MB)<input type="file" id="post-attachment" accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx" style="margin-top:4px;display:block"></label></div>
     <button class="btn-primary" onclick="submitCommunityPost()">Post</button>
     <div style="text-align:center;margin-top:12px"><button onclick="openPollForm()" style="background:none;border:none;color:var(--primary);font-size:.88rem;cursor:pointer;text-decoration:underline">📊 Create a Poll instead</button></div>`);
+  // Wire Polish with AI button after modal DOM is ready
+  const polishBtn = document.getElementById('polish-btn');
+  if (polishBtn) {
+    polishBtn.addEventListener('click', async () => {
+      const bodyEl = document.getElementById('cf-body');
+      const text = bodyEl ? bodyEl.value.trim() : '';
+      if (!text || text.length < 10) { return; }
+      const statusEl = document.getElementById('polish-status');
+      statusEl.textContent = '✨ Polishing...';
+      polishBtn.disabled = true;
+      try {
+        const res = await fetch('/api/ai/polish', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({text})
+        });
+        const data = await res.json();
+        if (!data.error && data.improved) {
+          bodyEl.value = data.improved;
+          statusEl.textContent = '✅ Polished! You can edit further.';
+        } else {
+          statusEl.textContent = 'AI unavailable — your original text is kept.';
+        }
+      } catch(e) {
+        statusEl.textContent = 'Could not connect to AI.';
+      } finally {
+        polishBtn.disabled = false;
+      }
+    });
+  }
 }
 
 function openPollForm() {

@@ -177,6 +177,18 @@ def list_reports():
             if item:
                 entry['content_preview'] = item.title
         result.append(entry)
+    # Include AI-flagged posts
+    flagged_posts = Post.query.filter_by(flagged=True, deleted=False).order_by(Post.created_at.desc()).all()
+    for p in flagged_posts:
+        result.append({
+            'id': f'ai_{p.id}',
+            'content_type': 'ai_flagged',
+            'content_id': p.id,
+            'reason': p.flag_reason or 'AI flagged',
+            'reporter_ip': None,
+            'created_at': p.created_at.isoformat(),
+            'content_preview': p.title,
+        })
     return jsonify(result)
 
 

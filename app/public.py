@@ -322,9 +322,42 @@ def create_post():
         d = request.get_json() or {}
     if not d.get('poster_name') or not d.get('title') or not d.get('body'):
         return jsonify({'error': 'Missing required fields'}), 400
+    title = d['title']
+    body_text = d['body']
+
+    # AI moderation check (non-blocking — never prevent posting on AI failure)
+    flagged = False
+    flag_reason = None
+    try:
+        import requests as _req, os as _os
+        _gemini_key = _os.environ.get('GEMINI_API_KEY', '')
+        if _gemini_key:
+            _mod_resp = _req.post(
+                f'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={_gemini_key}',
+                json={'contents': [{'role': 'user', 'parts': [{'text': (
+                    'You are a content moderator for a Kenyan student community. '
+                    'Analyze this post and respond with ONLY a JSON object: '
+                    '{"safe": true/false, "reason": "short reason if unsafe or null"}. '
+                    f'Title: {title}. Body: {body_text}'
+                )}]}]},
+                timeout=8,
+            )
+            if _mod_resp.status_code == 200:
+                import json as _json, re as _re
+                _raw = _mod_resp.json()['candidates'][0]['content']['parts'][0]['text']
+                _match = _re.search(r'\{.*\}', _raw, _re.DOTALL)
+                if _match:
+                    _verdict = _json.loads(_match.group())
+                    if not _verdict.get('safe', True):
+                        flagged = True
+                        flag_reason = _verdict.get('reason', 'AI flagged')
+    except Exception:
+        pass  # Never block posting due to AI failure
+
     p = Post(poster_name=d['poster_name'], poster_contact=d.get('poster_contact', ''),
-             title=d['title'], body=d['body'], topic=d.get('topic', 'General'),
-             file_path=file_path, file_type=file_type)
+             title=title, body=body_text, topic=d.get('topic', 'General'),
+             file_path=file_path, file_type=file_type,
+             flagged=flagged, flag_reason=flag_reason)
     db.session.add(p)
     db.session.commit()
     return jsonify(post_to_dict(p)), 201

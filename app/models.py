@@ -16,6 +16,8 @@ class Post(db.Model):
     file_path = db.Column(db.String(300), nullable=True)
     file_type = db.Column(db.String(20), nullable=True)
     owner_token_hash = db.Column(db.String(64), nullable=True, index=True)
+    flagged = db.Column(db.Boolean, default=False)
+    flag_reason = db.Column(db.String(200), nullable=True)
     comments = db.relationship('Comment', backref='post', lazy=True)
     __table_args__ = (
         db.Index('ix_post_visible_created', 'deleted', 'created_at'),

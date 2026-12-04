@@ -18,6 +18,8 @@ with app.app_context():
 
     _add_col_if_missing('post', 'file_path', 'file_path VARCHAR(300)')
     _add_col_if_missing('post', 'file_type', 'file_type VARCHAR(20)')
+    _add_col_if_missing('post', 'flagged', 'flagged BOOLEAN DEFAULT 0')
+    _add_col_if_missing('post', 'flag_reason', 'flag_reason VARCHAR(200)')
     _add_col_if_missing('institution_posts', 'file_path', 'file_path VARCHAR(300)')
     _add_col_if_missing('institution_posts', 'file_type', 'file_type VARCHAR(20)')
     _add_col_if_missing('feature_posts', 'file_path', 'file_path VARCHAR(255)')
