@@ -39,10 +39,14 @@ def register():
     name = d.get('name')
     email = d.get('email')
     password = d.get('password')
-    if not isinstance(name, str) or not isinstance(email, str) or not isinstance(password, str):
-        return jsonify({'error': 'Name, email, and password must be text.'}), 400
-    name = name.strip()
+    if not isinstance(email, str) or not isinstance(password, str):
+        return jsonify({'error': 'Email and password must be text.'}), 400
     email = email.strip().lower()
+    # Make name optional, default to email prefix
+    if not name or not isinstance(name, str) or not name.strip():
+        name = email.split('@')[0] if '@' in email else 'User'
+    else:
+        name = name.strip()
     if len(name) < 2 or len(name) > 100:
         return jsonify({'error': 'Name must be 2-100 characters'}), 400
     if len(email) > 200 or not EMAIL_RE.match(email):

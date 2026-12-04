@@ -53,6 +53,34 @@ function closeModal() {
   document.getElementById('modal-body').innerHTML = '';
 }
 
+function openInfoModal(type) {
+  const content = {
+    about: `<h2>About CampusConnect</h2><p>CampusConnect is Kenya's premier student platform, bringing together campus communities, marketplace, events, and opportunities all in one place. We make campus life easy and connected.</p>`,
+    privacy: `<h2>Privacy Policy</h2><p>Your privacy matters. We collect minimal data to provide our services. We do not sell your information to third parties. Contact information you share in posts is visible to other users.</p>`,
+    terms: `<h2>Terms of Service</h2><p>By using CampusConnect, you agree to post respectful content, refrain from spam, and follow community guidelines. We reserve the right to remove content that violates these terms.</p>`,
+    faq: `<h2>Frequently Asked Questions</h2><p><strong>How do I post?</strong> Click the "Post" button in the section you're viewing.</p><p><strong>Is it free?</strong> Yes, CampusConnect is free for students.</p><p><strong>How do I contact a seller?</strong> Use the contact info shown on each listing.</p>`,
+    contact: `<h2>Contact Us</h2><p>Have questions or feedback? Reach out to us:</p><p>📞 <a href="tel:0723432205">0723432205</a></p><p>💬 <a href="https://wa.me/254723432205" target="_blank">WhatsApp</a></p><div style="margin-top:16px"><input id="contact-name" placeholder="Your Name" class="form-input" style="margin-bottom:8px"><input id="contact-email" placeholder="Your Email" class="form-input" style="margin-bottom:8px"><textarea id="contact-message" placeholder="Your Message" class="form-input" rows="4" style="margin-bottom:8px"></textarea><button class="btn-primary" onclick="submitContactForm()">Send Message</button></div>`,
+  };
+  openModal(content[type] || '<p>Content not found.</p>');
+}
+
+async function submitContactForm() {
+  const name = document.getElementById('contact-name').value.trim();
+  const email = document.getElementById('contact-email').value.trim();
+  const message = document.getElementById('contact-message').value.trim();
+  if (!name || !email || !message) {
+    showToast('All fields are required.', 'error');
+    return;
+  }
+  try {
+    await api('POST', '/api/contact', { name, email, message });
+    closeModal();
+    showToast('Message sent! We\'ll get back to you soon.', 'success');
+  } catch(e) {
+    showToast('Could not send message. Please try again.', 'error');
+  }
+}
+
 function injectAds(items) {
   if (!state.ads.length) return items;
   const result = [];

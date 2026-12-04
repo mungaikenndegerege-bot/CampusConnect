@@ -430,3 +430,135 @@ def mark_notification_read(notification_id):
     item.read_at = datetime.utcnow()
     db.session.commit()
     return jsonify({'ok': True})
+
+
+@campus_bp.route('/api/events/<int:event_id>/rsvp', methods=['POST'])
+def create_event_rsvp(event_id):
+    from app.models import EventRSVP
+    event = Event.query.filter_by(id=event_id, active=True).first_or_404()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({'error': 'A JSON object is required.'}), 400
+    name = (data.get('name') or '').strip()
+    contact = (data.get('contact') or '').strip()
+    if not name or not contact:
+        return jsonify({'error': 'Name and contact are required.'}), 400
+    account = _get_account(request.headers.get('X-Account-Token'))
+    account_id = account.id if account and account.active else None
+    rsvp = EventRSVP(
+        event_id=event_id,
+        account_id=account_id,
+        name=name,
+        contact=contact,
+    )
+    db.session.add(rsvp)
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return jsonify({'error': 'You have already RSVP\'d to this event.'}), 409
+    return jsonify({'id': rsvp.id, 'name': rsvp.name}), 201
+
+
+@campus_bp.route('/api/events/<int:event_id>/rsvp', methods=['DELETE'])
+def delete_event_rsvp(event_id):
+    from app.models import EventRSVP
+    account = _get_account(request.headers.get('X-Account-Token'))
+    if not account or not account.active:
+        return jsonify({'error': 'Authentication required.'}), 401
+    rsvp = EventRSVP.query.filter_by(event_id=event_id, account_id=account.id).first()
+    if rsvp:
+        db.session.delete(rsvp)
+        db.session.commit()
+    return jsonify({'ok': True})
+
+
+@campus_bp.route('/api/events/<int:event_id>/rsvp', methods=['GET'])
+def get_event_rsvps(event_id):
+    from app.models import EventRSVP
+    Event.query.filter_by(id=event_id, active=True).first_or_404()
+    rsvps = EventRSVP.query.filter_by(event_id=event_id).all()
+    return jsonify({
+        'count': len(rsvps),
+        'rsvps': [{
+            'id': r.id,
+            'name': r.name,
+            'contact': r.contact,
+            'created_at': r.created_at.isoformat(),
+        } for r in rsvps]
+    })
+
+
+@campus_bp.route('/api/saves', methods=['POST'])
+def create_saved_item():
+    from app.models import SavedItem
+    account = _get_account(request.headers.get('X-Account-Token'))
+    if not account or not account.active:
+        return jsonify({'error': 'Authentication required.'}), 401
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({'error': 'A JSON object is required.'}), 400
+    item_type = data.get('item_type')
+    try:
+        item_id = int(data.get('item_id'))
+    except (TypeError, ValueError):
+        return jsonify({'error': 'item_id must be an integer.'}), 400
+    if item_type not in {'post', 'event', 'marketplace', 'opportunity'}:
+        return jsonify({'error': 'Invalid item_type.'}), 400
+    saved = SavedItem(
+        account_id=account.id,
+        item_type=item_type,
+        item_id=item_id,
+    )
+    db.session.add(saved)
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return jsonify({'error': 'Item already saved.'}), 409
+    return jsonify({'id': saved.id}), 201
+
+
+@campus_bp.route('/api/saves', methods=['DELETE'])
+def delete_saved_item():
+    from app.models import SavedItem
+    account = _get_account(request.headers.get('X-Account-Token'))
+    if not account or not account.active:
+        return jsonify({'error': 'Authentication required.'}), 401
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({'error': 'A JSON object is required.'}), 400
+    item_type = data.get('item_type')
+    try:
+        item_id = int(data.get('item_id'))
+    except (TypeError, ValueError):
+        return jsonify({'error': 'item_id must be an integer.'}), 400
+    saved = SavedItem.query.filter_by(
+        account_id=account.id,
+        item_type=item_type,
+        item_id=item_id
+    ).first()
+    if saved:
+        db.session.delete(saved)
+        db.session.commit()
+    return jsonify({'ok': True})
+
+
+@campus_bp.route('/api/saves', methods=['GET'])
+def list_saved_items():
+    from app.models import SavedItem
+    account = _get_account(request.headers.get('X-Account-Token'))
+    if not account or not account.active:
+        return jsonify({'error': 'Authentication required.'}), 401
+    items = SavedItem.query.filter_by(account_id=account.id).order_by(
+        SavedItem.created_at.desc()
+    ).all()
+    return jsonify({
+        'items': [{
+            'id': item.id,
+            'item_type': item.item_type,
+            'item_id': item.item_id,
+            'created_at': item.created_at.isoformat(),
+        } for item in items]
+    })
+

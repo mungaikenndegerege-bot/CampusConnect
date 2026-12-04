@@ -46,13 +46,91 @@ async function doLogout() {
 function showDashboard() {
   document.getElementById('admin-login-form').style.display = 'none';
   document.getElementById('admin-dashboard').style.display = 'block';
-  loadTab('ads');
+  loadTab('stats');
 }
 
 function loadTab(tab) {
   document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  const loaders = { ads: loadAdsTab, announcements: loadAnnouncementsTab, posts: loadPostsTab, marketplace: loadMarketplaceTab, lostandfound: loadLFTab, reports: loadReportsTab, institutions: loadInstitutionsAdminTab, advertisers: loadAdvertisersTab, adcampaigns: loadAdCampaignsTab, placements: loadPlacementsTab, revenue: loadRevenueTab, payments: loadPaymentsTab };
+  const loaders = { stats: loadStatsTab, accounts: loadAccountsTab, ads: loadAdsTab, announcements: loadAnnouncementsTab, posts: loadPostsTab, marketplace: loadMarketplaceTab, lostandfound: loadLFTab, reports: loadReportsTab, institutions: loadInstitutionsAdminTab, advertisers: loadAdvertisersTab, adcampaigns: loadAdCampaignsTab, placements: loadPlacementsTab, revenue: loadRevenueTab, payments: loadPaymentsTab };
   if (loaders[tab]) loaders[tab]();
+}
+
+async function loadStatsTab() {
+  const c = document.getElementById('admin-tab-content');
+  c.innerHTML = '<div>Loading stats...</div>';
+  try {
+    const stats = await adminApi('GET', '/api/admin/stats');
+    let html = '<h3 style="margin-bottom:16px">Platform Statistics</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">';
+    const statItems = [
+      { label: 'Total Accounts', value: stats.accounts, color: '#6C3CE1' },
+      { label: 'Active Accounts', value: stats.active_accounts || stats.accounts, color: '#2e7d32' },
+      { label: 'Posts', value: stats.posts, color: '#2563eb' },
+      { label: 'Marketplace', value: stats.marketplace_listings, color: '#f59e0b' },
+      { label: 'Events', value: stats.events, color: '#8b5cf6' },
+      { label: 'Opportunities', value: stats.opportunities, color: '#10b981' },
+      { label: 'Institutions', value: stats.institutions, color: '#3b82f6' },
+      { label: 'Announcements', value: stats.announcements, color: '#f97316' },
+      { label: 'Pending Reports', value: stats.pending_reports, color: '#dc2626' },
+    ];
+    statItems.forEach(item => {
+      html += `<div style="background:${item.color}10;border:1.5px solid ${item.color}40;border-radius:12px;padding:16px">
+        <div style="font-size:.82rem;color:${item.color};font-weight:600;margin-bottom:6px">${item.label}</div>
+        <div style="font-size:2rem;font-weight:800;color:${item.color}">${item.value}</div>
+      </div>`;
+    });
+    html += '</div>';
+    c.innerHTML = html;
+  } catch(e) {
+    c.innerHTML = '<p style="color:#c62828">Could not load stats.</p>';
+  }
+}
+
+async function loadAccountsTab() {
+  const c = document.getElementById('admin-tab-content');
+  c.innerHTML = '<div>Loading accounts...</div>';
+  try {
+    const data = await adminApi('GET', '/api/admin/accounts');
+    let html = `<h3 style="margin-bottom:12px">User Accounts (${data.total || 0})</h3>`;
+    if (!data.items || !data.items.length) {
+      html += '<p style="color:#9ca3af">No accounts yet.</p>';
+    } else {
+      data.items.forEach(account => {
+        html += `<div class="admin-item">
+          <div class="admin-item-info">
+            <strong>${escHtml(account.name)} (${escHtml(account.email)})</strong>
+            <small>${account.institution_name ? escHtml(account.institution_name) : 'No institution'} &bull; Joined: ${new Date(account.created_at).toLocaleDateString()}</small>
+            <small>Status: ${account.active ? '<span style="color:#2e7d32">Active</span>' : '<span style="color:#c62828">Suspended</span>'}</small>
+          </div>
+          <div class="admin-item-actions">
+            ${account.active ? `<button class="btn-warning" onclick="suspendAccount(${account.id})">Suspend</button>` : `<button class="btn-success" onclick="unsuspendAccount(${account.id})">Unsuspend</button>`}
+          </div>
+        </div>`;
+      });
+    }
+    c.innerHTML = html;
+  } catch(e) {
+    c.innerHTML = '<p style="color:#c62828">Could not load accounts.</p>';
+  }
+}
+
+async function suspendAccount(id) {
+  if (!confirm('Suspend this account? The user will be logged out and unable to access the platform.')) return;
+  try {
+    await adminApi('PUT', `/api/admin/accounts/${id}/status`, { active: false });
+    loadAccountsTab();
+  } catch(e) {
+    alert('Error suspending account.');
+  }
+}
+
+async function unsuspendAccount(id) {
+  if (!confirm('Unsuspend this account?')) return;
+  try {
+    await adminApi('PUT', `/api/admin/accounts/${id}/status`, { active: true });
+    loadAccountsTab();
+  } catch(e) {
+    alert('Error unsuspending account.');
+  }
 }
 
 async function loadAdsTab() {

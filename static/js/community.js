@@ -6,6 +6,63 @@ async function renderCommunity() {
   const mc = document.getElementById('main-content');
   mc.innerHTML = '<div class="spinner"></div>';
   await loadCommunityPosts(true);
+  await loadPolls();
+}
+
+async function loadPolls() {
+  try {
+    const data = await api('GET', '/api/polls');
+    const polls = data.polls || [];
+    if (!polls.length) return;
+    const mc = document.getElementById('main-content');
+    const pollSection = `<div class="section-header" style="margin-top:24px"><h2 class="section-title">📊 Polls</h2></div>`;
+    let pollsHtml = '';
+    polls.slice(0, 5).forEach(poll => {
+      pollsHtml += renderPollCard(poll);
+    });
+    mc.insertAdjacentHTML('beforeend', pollSection + pollsHtml);
+  } catch(e) {}
+}
+
+function renderPollCard(poll) {
+  const totalVotes = poll.total_votes || 0;
+  let optionsHtml = '';
+  (poll.options || []).forEach(opt => {
+    const percentage = totalVotes > 0 ? Math.round((opt.vote_count / totalVotes) * 100) : 0;
+    optionsHtml += `<div class="feature-poll-option" onclick="votePoll(${poll.id}, ${opt.id})">
+      <span class="feature-poll-option-text">${escHtml(opt.text)}</span>
+      <span class="feature-poll-count">${opt.vote_count} vote${opt.vote_count !== 1 ? 's' : ''}</span>
+      <div class="feature-poll-meter"><span style="width:${percentage}%"></span></div>
+    </div>`;
+  });
+  return `<article class="card">
+    <div class="card-header">
+      <div class="avatar">📊</div>
+      <div class="poster-info"><div class="poster-name">${escHtml(poll.created_by)}</div><div class="post-time">${timeAgo(poll.created_at)}</div></div>
+    </div>
+    <div class="card-title">${escHtml(poll.question)}</div>
+    <div class="feature-poll-options">${optionsHtml}</div>
+    <div class="card-meta"><span class="badge">${totalVotes} total vote${totalVotes !== 1 ? 's' : ''}</span></div>
+  </article>`;
+}
+
+async function votePoll(pollId, optionId) {
+  try {
+    const res = await fetch(`/api/polls/${pollId}/vote`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ option_id: optionId }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      showToast(data.error || 'Could not vote.', 'error');
+      return;
+    }
+    showToast('Vote recorded!', 'success');
+    await loadPolls();
+  } catch(e) {
+    showToast('Could not vote. Please try again.', 'error');
+  }
 }
 
 async function loadCommunityPosts(reset) {
@@ -108,7 +165,46 @@ function openCommunityForm() {
     <div class="form-group"><label>Title *</label><input type="text" id="cf-title" placeholder="Post title"></div>
     <div class="form-group"><label>Message *</label><textarea id="cf-body" placeholder="What's on your mind?"></textarea></div>
     <div class="form-group"><label style="font-size:.8rem;color:#9ca3af;margin-top:4px">&#128206; Attach image or file (optional, max 10MB)<input type="file" id="post-attachment" accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx" style="margin-top:4px;display:block"></label></div>
-    <button class="btn-primary" onclick="submitCommunityPost()">Post</button>`);
+    <button class="btn-primary" onclick="submitCommunityPost()">Post</button>
+    <div style="text-align:center;margin-top:12px"><button onclick="openPollForm()" style="background:none;border:none;color:var(--primary);font-size:.88rem;cursor:pointer;text-decoration:underline">📊 Create a Poll instead</button></div>`);
+}
+
+function openPollForm() {
+  openModal(`<div class="form-title">📊 Create a Poll</div>
+    <div class="form-group"><label>Your Name *</label><input type="text" id="poll-name" placeholder="e.g. John Doe"></div>
+    <div class="form-group"><label>Question *</label><input type="text" id="poll-question" placeholder="What would you like to ask?"></div>
+    <div id="poll-options-container">
+      <div class="form-group"><label>Option 1 *</label><input type="text" class="poll-opt-input" placeholder="Option 1"></div>
+      <div class="form-group"><label>Option 2 *</label><input type="text" class="poll-opt-input" placeholder="Option 2"></div>
+    </div>
+    <button onclick="addPollOption()" style="background:none;border:1px dashed var(--border);border-radius:8px;padding:8px;width:100%;color:var(--text-muted);cursor:pointer;margin-bottom:12px">+ Add Option</button>
+    <button class="btn-primary" onclick="submitPoll()">Create Poll</button>`);
+}
+
+function addPollOption() {
+  const container = document.getElementById('poll-options-container');
+  const count = container.querySelectorAll('.poll-opt-input').length + 1;
+  const div = document.createElement('div');
+  div.className = 'form-group';
+  div.innerHTML = `<label>Option ${count}</label><input type="text" class="poll-opt-input" placeholder="Option ${count}">`;
+  container.appendChild(div);
+}
+
+async function submitPoll() {
+  const name = document.getElementById('poll-name').value.trim();
+  const question = document.getElementById('poll-question').value.trim();
+  const optionInputs = document.querySelectorAll('.poll-opt-input');
+  const options = Array.from(optionInputs).map(i => i.value.trim()).filter(v => v);
+  if (!name || !question) { showToast('Name and question are required.', 'error'); return; }
+  if (options.length < 2) { showToast('At least 2 options are required.', 'error'); return; }
+  try {
+    await api('POST', '/api/polls', { created_by: name, question, options });
+    closeModal();
+    showToast('Poll created!', 'success');
+    renderCommunity();
+  } catch(e) {
+    showToast(e.data && e.data.error ? e.data.error : 'Could not create poll.', 'error');
+  }
 }
 
 async function submitCommunityPost() {

@@ -95,9 +95,41 @@
   <script src="/static/js/roommates.js"></script>
   <script src="/static/js/learning.js"></script>
 <footer id="app-footer">
-  <p>&copy; 2026 CampusConnect <span aria-hidden="true">&middot;</span> Kila Kitu Made Easy.</p>
-  <a href="/advertiser">Advertising opportunities</a>
-  <p>Developed by Ken Mungai <span aria-hidden="true">&middot;</span> <a href="tel:0723432205">0723432205</a></p>
+  <div class="footer-columns">
+    <div class="footer-col">
+      <h3>CampusConnect</h3>
+      <p class="footer-tagline">Kila Kitu Made Easy.</p>
+      <p class="footer-contact">📞 <a href="tel:0723432205">0723432205</a></p>
+      <p class="footer-contact">💬 <a href="https://wa.me/254723432205" target="_blank" rel="noopener">WhatsApp</a></p>
+      <p class="footer-dev">Developed by <strong>Ken Mungai</strong></p>
+    </div>
+    <div class="footer-col">
+      <h4>Navigation</h4>
+      <button onclick="navigate('feed')" class="footer-nav-btn">Feed</button>
+      <button onclick="navigate('community')" class="footer-nav-btn">Community</button>
+      <button onclick="navigate('marketplace')" class="footer-nav-btn">Marketplace</button>
+      <button onclick="navigate('institutions')" class="footer-nav-btn">Institutions</button>
+    </div>
+    <div class="footer-col">
+      <h4>Information</h4>
+      <button onclick="openInfoModal('about')" class="footer-link-btn">About</button>
+      <button onclick="openInfoModal('privacy')" class="footer-link-btn">Privacy Policy</button>
+      <button onclick="openInfoModal('terms')" class="footer-link-btn">Terms of Service</button>
+      <button onclick="openInfoModal('faq')" class="footer-link-btn">FAQ</button>
+      <button onclick="openInfoModal('contact')" class="footer-link-btn">Contact Us</button>
+    </div>
+    <div class="footer-col">
+      <h4>Connect</h4>
+      <div class="footer-social">
+        <a href="#" aria-label="Facebook">📘 Facebook</a>
+        <a href="#" aria-label="Twitter">🐦 Twitter</a>
+        <a href="#" aria-label="Instagram">📷 Instagram</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2026 CampusConnect. All rights reserved.</p>
+  </div>
 </footer>
 </body>
 </html>

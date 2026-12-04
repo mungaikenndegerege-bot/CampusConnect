@@ -671,3 +671,91 @@ class PasswordResetToken(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     used = db.Column(db.Boolean, default=False)
     account = db.relationship('Account')
+
+
+# --- Contact Message Model ---
+
+class ContactMessage(db.Model):
+    __tablename__ = 'contact_messages'
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    email = db.Column(db.String(200), nullable=False)
+    message = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+# --- Event RSVP Model ---
+
+class EventRSVP(db.Model):
+    __tablename__ = 'event_rsvps'
+    id = db.Column(db.Integer, primary_key=True)
+    event_id = db.Column(db.Integer, db.ForeignKey('events.id'), nullable=False)
+    account_id = db.Column(db.Integer, db.ForeignKey('account.id'), nullable=True)
+    name = db.Column(db.String(100), nullable=False)
+    contact = db.Column(db.String(100), nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    event = db.relationship('Event', backref='rsvps')
+    account = db.relationship('Account')
+    __table_args__ = (
+        db.UniqueConstraint('event_id', 'account_id', name='uq_event_account_rsvp'),
+    )
+
+
+# --- Saved Items Model ---
+
+class SavedItem(db.Model):
+    __tablename__ = 'saved_items'
+    id = db.Column(db.Integer, primary_key=True)
+    account_id = db.Column(db.Integer, db.ForeignKey('account.id'), nullable=False)
+    item_type = db.Column(db.String(30), nullable=False)  # post/event/marketplace/opportunity
+    item_id = db.Column(db.Integer, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    account = db.relationship('Account')
+    __table_args__ = (
+        db.UniqueConstraint('account_id', 'item_type', 'item_id', name='uq_saved_item_triple'),
+    )
+
+
+# --- Poll Models ---
+
+class Poll(db.Model):
+    __tablename__ = 'polls'
+    id = db.Column(db.Integer, primary_key=True)
+    question = db.Column(db.String(300), nullable=False)
+    created_by = db.Column(db.String(100), nullable=False)
+    active = db.Column(db.Boolean, default=True)
+    ends_at = db.Column(db.DateTime, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    options = db.relationship('PollOption', backref='poll', lazy=True, cascade='all, delete-orphan')
+
+
+class PollOption(db.Model):
+    __tablename__ = 'poll_options'
+    id = db.Column(db.Integer, primary_key=True)
+    poll_id = db.Column(db.Integer, db.ForeignKey('polls.id'), nullable=False)
+    text = db.Column(db.String(200), nullable=False)
+    vote_count = db.Column(db.Integer, default=0)
+
+
+class PollVote(db.Model):
+    __tablename__ = 'poll_votes'
+    id = db.Column(db.Integer, primary_key=True)
+    poll_id = db.Column(db.Integer, db.ForeignKey('polls.id'), nullable=False)
+    option_id = db.Column(db.Integer, db.ForeignKey('poll_options.id'), nullable=False)
+    voter_hash = db.Column(db.String(64), nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    __table_args__ = (
+        db.UniqueConstraint('poll_id', 'voter_hash', name='uq_poll_voter'),
+    )
+
+
+# --- Marketplace Image Model ---
+
+class MarketplaceImage(db.Model):
+    __tablename__ = 'marketplace_images'
+    id = db.Column(db.Integer, primary_key=True)
+    item_id = db.Column(db.Integer, db.ForeignKey('marketplace_item.id'), nullable=False)
+    image_path = db.Column(db.String(255), nullable=False)
+    sort_order = db.Column(db.Integer, default=0)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    item = db.relationship('MarketplaceItem', backref='additional_images')

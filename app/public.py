@@ -3,7 +3,7 @@ import os
 import uuid as _uuid_mod
 from flask import Blueprint, request, jsonify, current_app, send_from_directory, redirect
 from werkzeug.utils import secure_filename
-from datetime import datetime
+from datetime import datetime, timezone
 from app import db
 from app.models import (
     Post, Comment, MarketplaceItem, LostFoundItem, Announcement, Ad, Report,
@@ -128,9 +128,13 @@ def post_to_dict(p):
             'file_type': p.file_type}
 
 def market_to_dict(m):
+    extra_images = []
+    if hasattr(m, 'additional_images') and m.additional_images:
+        extra_images = [img.image_path for img in sorted(m.additional_images, key=lambda x: x.sort_order)]
     return {'id': m.id, 'poster_name': m.poster_name, 'poster_contact': m.poster_contact,
             'title': m.title, 'description': m.description, 'price': m.price,
             'category': m.category, 'image_path': m.image_path,
+            'additional_images': extra_images,
             'created_at': m.created_at.isoformat(), 'sold': m.sold, 'section': 'marketplace'}
 
 def lf_to_dict(l):
@@ -352,6 +356,7 @@ def get_marketplace():
 @public_bp.route('/api/marketplace', methods=['POST'])
 @check_rate_limit(3, 3600)
 def create_marketplace():
+    from app.models import MarketplaceImage
     image_path = None
     if 'image' in request.files:
         image_path = save_upload(request.files['image'])
@@ -362,7 +367,17 @@ def create_marketplace():
                         title=d['title'], description=d['description'],
                         price=d.get('price',''), category=d.get('category','Other'),
                         image_path=image_path)
-    db.session.add(m); db.session.commit()
+    db.session.add(m)
+    db.session.flush()
+    # Handle additional images image2, image3, image4
+    for slot_idx, slot_name in enumerate(['image2', 'image3', 'image4'], start=1):
+        extra_file = request.files.get(slot_name)
+        if extra_file and extra_file.filename:
+            extra_path = save_upload(extra_file)
+            if extra_path:
+                extra_img = MarketplaceImage(item_id=m.id, image_path=extra_path, sort_order=slot_idx)
+                db.session.add(extra_img)
+    db.session.commit()
     return jsonify(market_to_dict(m)), 201
 
 @public_bp.route('/api/lostandfound', methods=['GET'])
@@ -742,3 +757,133 @@ def delete_learn(rid):
     resource.active = False
     db.session.commit()
     return jsonify({'ok': True})
+
+
+# ---------------------------------------------------------------------------
+# Contact Message
+# ---------------------------------------------------------------------------
+
+@public_bp.route('/api/contact', methods=['POST'])
+@check_rate_limit(3, 3600)
+def submit_contact():
+    from app.models import ContactMessage
+    d = request.get_json(silent=True) or {}
+    name = (d.get('name') or '').strip()
+    email = (d.get('email') or '').strip()
+    message = (d.get('message') or '').strip()
+    if not name or not email or not message:
+        return jsonify({'error': 'Name, email, and message are required.'}), 400
+    contact = ContactMessage(name=name[:100], email=email[:200], message=message)
+    db.session.add(contact)
+    db.session.commit()
+    return jsonify({'ok': True, 'message': 'Thank you for contacting us!'}), 201
+
+
+# ---------------------------------------------------------------------------
+# Polls
+# ---------------------------------------------------------------------------
+
+@public_bp.route('/api/polls', methods=['GET'])
+def list_polls():
+    from app.models import Poll, PollOption
+    polls = Poll.query.filter_by(active=True).order_by(Poll.created_at.desc()).limit(50).all()
+    result = []
+    for poll in polls:
+        total_votes = sum(opt.vote_count for opt in poll.options)
+        result.append({
+            'id': poll.id,
+            'question': poll.question,
+            'created_by': poll.created_by,
+            'active': poll.active,
+            'ends_at': poll.ends_at.isoformat() + 'Z' if poll.ends_at else None,
+            'created_at': poll.created_at.isoformat(),
+            'total_votes': total_votes,
+            'options': [{
+                'id': opt.id,
+                'text': opt.text,
+                'vote_count': opt.vote_count,
+            } for opt in poll.options],
+        })
+    return jsonify({'polls': result})
+
+
+@public_bp.route('/api/polls', methods=['POST'])
+@check_rate_limit(3, 3600)
+def create_poll():
+    from app.models import Poll, PollOption
+    d = request.get_json(silent=True) or {}
+    question = (d.get('question') or '').strip()
+    created_by = (d.get('created_by') or '').strip()
+    options_data = d.get('options', [])
+    if not question or not created_by:
+        return jsonify({'error': 'Question and creator name are required.'}), 400
+    if not isinstance(options_data, list) or len(options_data) < 2:
+        return jsonify({'error': 'At least 2 options are required.'}), 400
+    ends_at_str = d.get('ends_at')
+    ends_at = None
+    if ends_at_str:
+        try:
+            ends_at = datetime.fromisoformat(ends_at_str.replace('Z', '+00:00'))
+            if ends_at.tzinfo:
+                ends_at = ends_at.astimezone(timezone.utc).replace(tzinfo=None)
+        except:
+            pass
+    poll = Poll(question=question[:300], created_by=created_by[:100], ends_at=ends_at)
+    db.session.add(poll)
+    db.session.flush()
+    for idx, opt_text in enumerate(options_data[:10]):
+        text = str(opt_text).strip()[:200]
+        if text:
+            option = PollOption(poll_id=poll.id, text=text, vote_count=0)
+            db.session.add(option)
+    db.session.commit()
+    return jsonify({'id': poll.id, 'question': poll.question}), 201
+
+
+@public_bp.route('/api/polls/<int:poll_id>', methods=['GET'])
+def get_poll(poll_id):
+    from app.models import Poll, PollOption
+    poll = Poll.query.filter_by(id=poll_id, active=True).first_or_404()
+    total_votes = sum(opt.vote_count for opt in poll.options)
+    return jsonify({
+        'id': poll.id,
+        'question': poll.question,
+        'created_by': poll.created_by,
+        'active': poll.active,
+        'ends_at': poll.ends_at.isoformat() + 'Z' if poll.ends_at else None,
+        'created_at': poll.created_at.isoformat(),
+        'total_votes': total_votes,
+        'options': [{
+            'id': opt.id,
+            'text': opt.text,
+            'vote_count': opt.vote_count,
+        } for opt in poll.options],
+    })
+
+
+@public_bp.route('/api/polls/<int:poll_id>/vote', methods=['POST'])
+def vote_poll(poll_id):
+    from app.models import Poll, PollOption, PollVote
+    poll = Poll.query.filter_by(id=poll_id, active=True).first_or_404()
+    if poll.ends_at and poll.ends_at < datetime.utcnow():
+        return jsonify({'error': 'This poll has ended.'}), 400
+    d = request.get_json(silent=True) or {}
+    try:
+        option_id = int(d.get('option_id'))
+    except (TypeError, ValueError):
+        return jsonify({'error': 'option_id must be an integer.'}), 400
+    option = PollOption.query.filter_by(id=option_id, poll_id=poll_id).first()
+    if not option:
+        return jsonify({'error': 'Invalid option.'}), 404
+    # Voter hash from IP
+    voter_ip = request.remote_addr or 'unknown'
+    voter_hash = hashlib.sha256(f'{poll_id}:{voter_ip}'.encode()).hexdigest()
+    existing_vote = PollVote.query.filter_by(poll_id=poll_id, voter_hash=voter_hash).first()
+    if existing_vote:
+        return jsonify({'error': 'You have already voted on this poll.'}), 409
+    vote = PollVote(poll_id=poll_id, option_id=option_id, voter_hash=voter_hash)
+    option.vote_count += 1
+    db.session.add(vote)
+    db.session.commit()
+    return jsonify({'ok': True, 'option_id': option_id, 'vote_count': option.vote_count})
+

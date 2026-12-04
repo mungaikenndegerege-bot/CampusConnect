@@ -14,7 +14,12 @@ async function renderEvents() {
         <p class="card-body">${escHtml(event.description)}</p>
         <div class="card-meta"><span class="badge">${escHtml(new Date(event.starts_at).toLocaleString())}</span><span class="badge badge-accent">${escHtml(event.venue)}</span></div>
         <div class="contact-row">Organized by ${escHtml(event.poster_name)}${event.contact ? ` · ${escHtml(event.contact)}` : ''}</div>
-        ${getContentOwnerToken('event', event.id) ? `<button class="btn-edit" onclick="deactivateEvent(${event.id})">Remove my event</button>` : ''}
+        <div class="card-actions">
+          ${getContentOwnerToken('event', event.id) ? `<button class="btn-edit" onclick="deactivateEvent(${event.id})">Remove my event</button>` : ''}
+          <button class="btn-rsvp" id="rsvp-btn-${event.id}" onclick="showRSVPForm(${event.id})">📝 RSVP</button>
+          <span class="rsvp-count" id="rsvp-count-${event.id}" style="font-size:0.8rem;color:var(--text-muted)"></span>
+          <button class="btn-save" onclick="toggleSave('event', ${event.id}, this)">🔖 Save</button>
+        </div>
         <div class="reactions-bar">
           <button class="reaction-btn" data-type="like" data-target="event" data-id="${event.id}">&#128077; Like</button>
           <button class="reaction-btn" data-type="celebrate" data-target="event" data-id="${event.id}">&#127881; Celebrate</button>
@@ -23,8 +28,75 @@ async function renderEvents() {
       </article>`;
     });
     content.innerHTML = html;
+    // Load RSVP counts
+    data.items.forEach(event => loadRSVPCount(event.id));
   } catch(e) {
     content.innerHTML = '<div class="empty-state"><p>Could not load events.</p></div>';
+  }
+}
+
+async function loadRSVPCount(eventId) {
+  try {
+    const data = await api('GET', `/api/events/${eventId}/rsvp`);
+    const countEl = document.getElementById('rsvp-count-' + eventId);
+    if (countEl) countEl.textContent = data.count + ' attending';
+  } catch(e) {}
+}
+
+function showRSVPForm(eventId) {
+  const account = typeof getAccountData === 'function' ? getAccountData() : null;
+  if (!account) {
+    openModal(`<div style="max-width:360px;margin:0 auto">
+      <h3 style="margin-bottom:12px">📝 RSVP to Event</h3>
+      <div class="form-group"><label>Your Name *</label><input id="rsvp-name" class="form-input" placeholder="Your name" value=""></div>
+      <div class="form-group"><label>Contact *</label><input id="rsvp-contact" class="form-input" placeholder="Phone or email"></div>
+      <div id="rsvp-error" style="color:#ef4444;font-size:0.82rem;margin-bottom:8px;display:none"></div>
+      <button onclick="submitRSVP(${eventId})" class="btn-primary">Confirm RSVP</button>
+    </div>`);
+  } else {
+    openModal(`<div style="max-width:360px;margin:0 auto">
+      <h3 style="margin-bottom:12px">📝 RSVP to Event</h3>
+      <div class="form-group"><label>Your Name *</label><input id="rsvp-name" class="form-input" placeholder="Your name" value="${escHtml(account.name)}"></div>
+      <div class="form-group"><label>Contact *</label><input id="rsvp-contact" class="form-input" placeholder="Phone or email" value="${escHtml(account.email || '')}"></div>
+      <div id="rsvp-error" style="color:#ef4444;font-size:0.82rem;margin-bottom:8px;display:none"></div>
+      <button onclick="submitRSVP(${eventId})" class="btn-primary">Confirm RSVP</button>
+    </div>`);
+  }
+}
+
+async function submitRSVP(eventId) {
+  const name = document.getElementById('rsvp-name').value.trim();
+  const contact = document.getElementById('rsvp-contact').value.trim();
+  const errEl = document.getElementById('rsvp-error');
+  errEl.style.display = 'none';
+  if (!name || !contact) {
+    errEl.textContent = 'Name and contact are required.';
+    errEl.style.display = 'block';
+    return;
+  }
+  const account = typeof getAccountData === 'function' ? getAccountData() : null;
+  const opts = { method: 'POST', headers: { 'Content-Type': 'application/json' } };
+  if (account) {
+    const token = localStorage.getItem('cc_account_token');
+    if (token) opts.headers['X-Account-Token'] = token;
+  }
+  opts.body = JSON.stringify({ name, contact });
+  try {
+    const res = await fetch(`/api/events/${eventId}/rsvp`, opts);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      errEl.textContent = data.error || 'Could not submit RSVP.';
+      errEl.style.display = 'block';
+      return;
+    }
+    closeModal();
+    showToast('RSVP confirmed! 🎉', 'success');
+    const btn = document.getElementById('rsvp-btn-' + eventId);
+    if (btn) btn.classList.add('rsvped');
+    loadRSVPCount(eventId);
+  } catch(e) {
+    errEl.textContent = 'Could not submit RSVP. Please try again.';
+    errEl.style.display = 'block';
   }
 }
 
@@ -144,3 +216,37 @@ async function submitOpportunity() {
     showToast(e.data && e.data.error ? e.data.error : 'Could not publish opportunity.', 'error');
   }
 }
+
+async function toggleSave(itemType, itemId, btnElement) {
+  const account = typeof getAccountData === 'function' ? getAccountData() : null;
+  if (!account) {
+    showToast('Sign in to save items.', 'error');
+    return;
+  }
+  const isSaved = btnElement.classList.contains('saved');
+  const token = localStorage.getItem('cc_account_token');
+  try {
+    if (isSaved) {
+      await fetch('/api/saves', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json', 'X-Account-Token': token || '' },
+        body: JSON.stringify({ item_type: itemType, item_id: itemId }),
+      });
+      btnElement.classList.remove('saved');
+      btnElement.textContent = '🔖 Save';
+      showToast('Item unsaved.', 'success');
+    } else {
+      await fetch('/api/saves', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Account-Token': token || '' },
+        body: JSON.stringify({ item_type: itemType, item_id: itemId }),
+      });
+      btnElement.classList.add('saved');
+      btnElement.textContent = '✅ Saved';
+      showToast('Item saved!', 'success');
+    }
+  } catch(e) {
+    showToast('Could not save item.', 'error');
+  }
+}
+

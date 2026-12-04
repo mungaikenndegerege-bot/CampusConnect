@@ -184,6 +184,7 @@ def list_reports():
 def platform_stats():
     if not require_admin():
         return jsonify({'error': 'Unauthorized'}), 401
+    from app.models import Institution, Announcement
     return jsonify({
         'accounts': Account.query.count(),
         'active_accounts': Account.query.filter_by(active=True).count(),
@@ -192,7 +193,9 @@ def platform_stats():
         'lost_found_reports': LostFoundItem.query.filter_by(deleted=False).count(),
         'events': Event.query.filter_by(active=True).count(),
         'opportunities': Opportunity.query.filter_by(active=True).count(),
+        'institutions': Institution.query.filter_by(active=True).count(),
         'pending_reports': Report.query.filter_by(resolved=False).count(),
+        'announcements': Announcement.query.count(),
         'pending_campaigns': AdCampaign.query.filter_by(status='pending').count(),
     })
 

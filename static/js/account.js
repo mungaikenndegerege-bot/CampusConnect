@@ -37,12 +37,64 @@ function renderAccountBar() {
   if (account) {
     bar.innerHTML = `
       <button class="account-bar-btn" onclick="showMyPosts()">My Posts</button>
+      <button class="account-bar-btn" onclick="showSavedItems()">🔖 Saved</button>
       <button class="account-bar-btn" onclick="signOut()">Sign Out</button>
     `;
   } else {
     bar.innerHTML = `
       <button class="account-bar-btn" onclick="openAccountModal()">Sign In / Register</button>
     `;
+  }
+}
+
+async function showSavedItems() {
+  const token = getAccountToken();
+  if (!token) {
+    showToast('Sign in to see saved items.', 'error');
+    return;
+  }
+  openModal(`<div class="spinner" role="status" aria-label="Loading saved items"></div>`);
+  try {
+    const res = await fetch('/api/saves', {
+      headers: { 'X-Account-Token': token, 'Content-Type': 'application/json' }
+    });
+    const data = await res.json().catch(() => ({}));
+    const items = data.items || [];
+    if (!items.length) {
+      openModal('<h3 style="margin-bottom:12px">🔖 Saved Items</h3><div class="empty-state"><div class="empty-icon">🔖</div><p>No saved items yet. Save posts, events, or listings by tapping the Save button.</p></div>');
+      return;
+    }
+    let html = '<h3 style="margin-bottom:12px">🔖 Saved Items</h3><div>';
+    items.forEach(item => {
+      html += `<div class="admin-item" style="background:var(--surface-raised);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <span class="badge badge-accent">${escHtml(item.item_type)}</span>
+          <span style="margin-left:8px;font-size:0.88rem">ID #${item.item_id}</span>
+          <div style="font-size:0.76rem;color:var(--text-muted);margin-top:4px">${new Date(item.created_at).toLocaleDateString()}</div>
+        </div>
+        <button class="btn-edit" onclick="unsaveItem('${escHtml(item.item_type)}', ${item.item_id}, this.closest('.admin-item'))">Remove</button>
+      </div>`;
+    });
+    html += '</div>';
+    openModal(html);
+  } catch(e) {
+    openModal('<p style="color:#c62828">Could not load saved items.</p>');
+  }
+}
+
+async function unsaveItem(itemType, itemId, rowElement) {
+  const token = getAccountToken();
+  if (!token) return;
+  try {
+    await fetch('/api/saves', {
+      method: 'DELETE',
+      headers: { 'X-Account-Token': token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ item_type: itemType, item_id: itemId }),
+    });
+    if (rowElement) rowElement.remove();
+    showToast('Item removed from saved.', 'success');
+  } catch(e) {
+    showToast('Could not remove item.', 'error');
   }
 }
 

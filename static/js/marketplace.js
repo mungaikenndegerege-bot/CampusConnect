@@ -33,15 +33,37 @@ async function loadMarketItems(reset) {
 }
 
 function renderMarketItem(m) {
+  let imagesHtml = '';
+  if (m.image_path) {
+    imagesHtml += `<img class="card-image" src="${escHtml(m.image_path)}" alt="" onclick="openLightbox('${escHtml(m.image_path)}')">`;
+  }
+  if (m.additional_images && m.additional_images.length > 0) {
+    imagesHtml += '<div class="image-gallery">';
+    m.additional_images.forEach(img => {
+      imagesHtml += `<img src="${escHtml(img)}" alt="" onclick="openLightbox('${escHtml(img)}')">`;
+    });
+    imagesHtml += '</div>';
+  }
   return `<div class="card" data-item-id="${m.id}" data-item-title="${escHtml(m.title)}" data-item-desc="${escHtml(m.description)}" data-item-price="${escHtml(m.price || '')}" data-item-cat="${escHtml(m.category)}">
-    ${m.image_path ? `<img class="card-image" src="${escHtml(m.image_path)}" alt="">` : ''}
+    ${imagesHtml}
     <div class="card-title">${escHtml(m.title)}</div>
     <div class="card-body">${escHtml(m.description)}</div>
     ${m.price ? `<div class="card-price">KSh ${escHtml(m.price)}</div>` : '<div class="card-price" style="color:var(--text-muted);font-size:0.85rem">Price negotiable</div>'}
     <div class="card-meta"><span class="badge badge-accent">${escHtml(m.category)}</span></div>
     <div class="contact-row">&#128222; ${escHtml(m.poster_contact)} &bull; ${escHtml(m.poster_name)} &bull; ${timeAgo(m.created_at)}</div>
-    <div class="card-actions"><button class="btn-edit" onclick="editMarketItem(${m.id})">&#9998;&#65039; Edit</button></div>
+    <div class="card-actions">
+      <button class="btn-edit" onclick="editMarketItem(${m.id})">&#9998;&#65039; Edit</button>
+      <button class="btn-save" onclick="toggleSave('marketplace', ${m.id}, this)">🔖 Save</button>
+    </div>
   </div>`;
+}
+
+function openLightbox(imagePath) {
+  const overlay = document.createElement('div');
+  overlay.className = 'lightbox-overlay';
+  overlay.innerHTML = `<button class="lightbox-close" onclick="this.parentElement.remove()">&times;</button><img class="lightbox-image" src="${escHtml(imagePath)}" alt="">`;
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
 }
 
 function openMarketplaceForm() {
@@ -52,7 +74,10 @@ function openMarketplaceForm() {
     <div class="form-group"><label>Description *</label><textarea id="mf-desc" placeholder="Describe the item..."></textarea></div>
     <div class="form-group"><label>Price <span class="optional-label">(leave blank if negotiable)</span></label><input type="text" id="mf-price" placeholder="e.g. 500"></div>
     <div class="form-group"><label>Category</label><select id="mf-cat"><option>Books</option><option>Electronics</option><option>Accessories</option><option>Accommodation</option><option>Other</option></select></div>
-    <div class="form-group"><label>Photo <span class="optional-label">(optional, max 5MB)</span></label><input type="file" id="mf-image" accept="image/jpeg,image/png,image/webp"></div>
+    <div class="form-group"><label>Main Photo <span class="optional-label">(optional, max 5MB)</span></label><input type="file" id="mf-image" accept="image/jpeg,image/png,image/webp"></div>
+    <div class="form-group"><label>Additional Photo 2</label><input type="file" id="mf-image2" accept="image/jpeg,image/png,image/webp"></div>
+    <div class="form-group"><label>Additional Photo 3</label><input type="file" id="mf-image3" accept="image/jpeg,image/png,image/webp"></div>
+    <div class="form-group"><label>Additional Photo 4</label><input type="file" id="mf-image4" accept="image/jpeg,image/png,image/webp"></div>
     <button class="btn-primary" onclick="submitMarketItem()">List Item</button>`);
 }
 
@@ -64,6 +89,9 @@ async function submitMarketItem() {
   const price = document.getElementById('mf-price').value.trim();
   const cat = document.getElementById('mf-cat').value;
   const imageFile = document.getElementById('mf-image').files[0];
+  const image2File = document.getElementById('mf-image2') && document.getElementById('mf-image2').files[0];
+  const image3File = document.getElementById('mf-image3') && document.getElementById('mf-image3').files[0];
+  const image4File = document.getElementById('mf-image4') && document.getElementById('mf-image4').files[0];
   if (!name || !contact || !title || !desc) { showToast('Name, contact, title and description are required.', 'error'); return; }
   const fd = new FormData();
   fd.append('poster_name', name);
@@ -73,6 +101,9 @@ async function submitMarketItem() {
   fd.append('price', price);
   fd.append('category', cat);
   if (imageFile) fd.append('image', imageFile);
+  if (image2File) fd.append('image2', image2File);
+  if (image3File) fd.append('image3', image3File);
+  if (image4File) fd.append('image4', image4File);
   try {
     const created = await api('POST', '/api/marketplace', fd, true, idempotencyHeaders('marketplace'));
     rememberContentOwnerToken('marketplace', created.id, created.owner_token);
