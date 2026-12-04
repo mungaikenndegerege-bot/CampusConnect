@@ -1,5 +1,5 @@
 // State
-const state = { section: 'feed', ads: [], adIndex: 0, history: [], historyIndex: -1 };
+const state = { section: 'feed', ads: [], adIndex: 0 };
 
 // API helper
 async function api(method, path, body, isFormData) {
@@ -107,22 +107,9 @@ function renderAdBanner(ad) {
 
 function navigate(section) {
   state.section = section;
-
-  // Update bottom-nav active state (mobile)
   document.querySelectorAll('#bottom-nav button').forEach(b =>
     b.classList.toggle('active', b.dataset.section === section)
   );
-
-  // Update sidebar nav active state
-  document.querySelectorAll('.sidebar-nav-item').forEach(b =>
-    b.classList.toggle('active', b.dataset.section === section)
-  );
-
-  // Show/hide topbar search
-  const searchWrap = document.getElementById('topbar-search-wrap');
-  if (searchWrap) searchWrap.style.display = section === 'search' ? 'block' : 'none';
-
-  // FAB logic
   const fab = document.getElementById('fab-btn');
   const fabLabels = { community: '\u270f\ufe0f Post', marketplace: '+ List Item', lostandfound: '+ Report' };
   if (fabLabels[section]) {
@@ -132,78 +119,8 @@ function navigate(section) {
   } else {
     fab.style.display = 'none';
   }
-
-  // Track history
-  if (state.historyIndex < 0 || state.history[state.historyIndex] !== section) {
-    state.history = state.history.slice(0, state.historyIndex + 1);
-    state.history.push(section);
-    state.historyIndex = state.history.length - 1;
-  }
-  _updateNavBtns();
-
   const renders = { feed: renderFeed, community: renderCommunity, marketplace: renderMarketplace, lostandfound: renderLostFound, announcements: renderAnnouncements, institutions: renderInstitutions, features: renderFeatureHub, messages: renderMessages, roommates: renderRoommates, learning: renderLearning };
-  if (renders[section]) renders[section]();
-}
-
-function historyBack() {
-  if (state.historyIndex > 0) {
-    state.historyIndex--;
-    _navigateWithoutTracking(state.history[state.historyIndex]);
-  }
-}
-
-function historyForward() {
-  if (state.historyIndex < state.history.length - 1) {
-    state.historyIndex++;
-    _navigateWithoutTracking(state.history[state.historyIndex]);
-  }
-}
-
-function _navigateWithoutTracking(section) {
-  state.section = section;
-
-  document.querySelectorAll('#bottom-nav button').forEach(b =>
-    b.classList.toggle('active', b.dataset.section === section)
-  );
-
-  document.querySelectorAll('.sidebar-nav-item').forEach(b =>
-    b.classList.toggle('active', b.dataset.section === section)
-  );
-
-  const searchWrap = document.getElementById('topbar-search-wrap');
-  if (searchWrap) searchWrap.style.display = section === 'search' ? 'block' : 'none';
-
-  const fab = document.getElementById('fab-btn');
-  const fabLabels = { community: '\u270f\ufe0f Post', marketplace: '+ List Item', lostandfound: '+ Report' };
-  if (fabLabels[section]) {
-    fab.textContent = fabLabels[section];
-    fab.style.display = 'flex';
-    fab.onclick = () => openPostForm(section);
-  } else {
-    fab.style.display = 'none';
-  }
-
-  _updateNavBtns();
-
-  const renders = { feed: renderFeed, community: renderCommunity, marketplace: renderMarketplace, lostandfound: renderLostFound, announcements: renderAnnouncements, institutions: renderInstitutions, features: renderFeatureHub, messages: renderMessages, roommates: renderRoommates, learning: renderLearning };
-  if (renders[section]) renders[section]();
-}
-
-function _updateNavBtns() {
-  const backBtn = document.getElementById('topbar-back');
-  const fwdBtn = document.getElementById('topbar-fwd');
-  if (backBtn) backBtn.disabled = state.historyIndex <= 0;
-  if (fwdBtn) fwdBtn.disabled = state.historyIndex >= state.history.length - 1;
-}
-
-function updateNowPlayingBar() {
-  try {
-    const myInst = JSON.parse(localStorage.getItem('cc_my_institution') || 'null');
-    const nameEl = document.getElementById('npb-inst-name');
-    if (nameEl && myInst) {
-      nameEl.textContent = myInst.abbreviation || myInst.name;
-    }
-  } catch(e) {}
+  renders[section]();
 }
 
 async function searchPlatform() {
@@ -253,87 +170,78 @@ async function searchPlatform() {
   }
 }
 
-async function searchPlatform() {
-  // Search works from topbar input
-  const input = document.getElementById('topbar-search-input');
-  const query = input ? input.value.trim() : '';
-  if (!query) {
-    showToast('Enter something to search for.', 'error');
-    return;
-  }
-
-  openModal('<div class="spinner" role="status" aria-label="Searching"></div>');
-  try {
-    const data = await api('GET', '/api/search?q=' + encodeURIComponent(query));
-    const results = data.results || [];
-    const content = results.length
-      ? `<div class="search-results">${results.map((result, index) => `
-          <button class="search-result" type="button" data-result-index="${index}">
-            <span class="search-result-title">${escHtml(result.title)}</span>
-            <span class="search-result-meta">${escHtml(result.meta)}</span>
-            ${result.body ? `<span class="search-result-body">${escHtml(result.body)}</span>` : ''}
-          </button>`).join('')}</div>`
-      : '<div class="empty-state"><div class="empty-icon" aria-hidden="true">⌕</div><p>No matches yet. Try another search.</p></div>';
-    openModal(`
-      <section class="search-modal" aria-labelledby="search-results-title">
-        <h2 id="search-results-title" style="margin-bottom:8px">Results for "${escHtml(query)}"</h2>
-        <p style="color:var(--text-subdued);font-size:0.85rem;margin-bottom:16px">${results.length} ${results.length === 1 ? 'result' : 'results'} found.</p>
-        ${content}
-      </section>`);
-
-    document.querySelectorAll('.search-result').forEach(button => {
-      button.addEventListener('click', () => {
-        const result = results[Number(button.dataset.resultIndex)];
-        closeModal();
-        if (result.section === 'institution') {
-          openInstitutionCommunity(result.id);
-        } else if (result.section === 'features') {
-          renderFeatureKind(result.kind);
-        } else {
-          openDetailModal(result.id, result.section);
-        }
-      });
-    });
-  } catch (error) {
-    openModal('<div class="empty-state"><p>Search could not be completed. Please try again.</p></div>');
-  }
-}
-
 function openPostForm(section) {
   if (section === 'community') openCommunityForm();
   else if (section === 'marketplace') openMarketplaceForm();
   else if (section === 'lostandfound') openLostFoundForm();
 }
 
-// Theme functions removed for Spotify dark theme
+function applyTheme(mode) {
+  const isDark = mode === 'dark' ||
+    (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+  document.querySelector('meta[name="theme-color"]').content = isDark ? '#0e1222' : '#f6f5fb';
+}
+
+function initializeThemeControl() {
+  const themeSelect = document.getElementById('theme-select');
+  const savedTheme = localStorage.getItem('cc_theme');
+  const initialTheme = ['light', 'dark', 'system'].includes(savedTheme) ? savedTheme : 'system';
+
+  themeSelect.value = initialTheme;
+  applyTheme(initialTheme);
+  themeSelect.addEventListener('change', () => {
+    const mode = themeSelect.value;
+    localStorage.setItem('cc_theme', mode);
+    applyTheme(mode);
+  });
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if (themeSelect.value === 'system') applyTheme('system');
+  });
+}
+
+function showOpeningConfetti() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const container = document.getElementById('opening-confetti');
+  const words = ['Campus', 'Connect', 'Feed', 'Market', 'Community', 'News'];
+  const colors = ['#a78bfa', '#f472b6', '#fbbf24', '#34d399', '#60a5fa', '#fb7185'];
+
+  for (let index = 0; index < 24; index += 1) {
+    const piece = document.createElement('span');
+    const isWord = index < words.length;
+    piece.className = isWord ? 'confetti-piece confetti-word' : 'confetti-piece';
+    piece.textContent = isWord ? words[index] : '';
+    piece.style.left = `${Math.random() * 94 + 3}%`;
+    piece.style.setProperty('--confetti-color', colors[Math.floor(Math.random() * colors.length)]);
+    piece.style.setProperty('--confetti-delay', `${Math.random() * 180}ms`);
+    piece.style.setProperty('--confetti-duration', `${1600 + Math.random() * 900}ms`);
+    piece.style.setProperty('--confetti-drift', `${Math.round(Math.random() * 180 - 90)}px`);
+    piece.style.setProperty('--confetti-spin', `${Math.round(Math.random() * 720 - 360)}deg`);
+    piece.addEventListener('animationend', () => piece.remove(), { once: true });
+    container.appendChild(piece);
+  }
+}
 
 document.addEventListener('DOMContentLoaded', async () => {
+  initializeThemeControl();
+  showOpeningConfetti();
   try { state.ads = await api('GET', '/api/ads/active'); } catch(e) { state.ads = []; }
-
-  // Wire up sidebar nav
-  document.querySelectorAll('.sidebar-nav-item').forEach(b => {
-    b.addEventListener('click', () => navigate(b.dataset.section));
-  });
-
-  // Wire up bottom nav
-  document.querySelectorAll('#bottom-nav button').forEach(b =>
-    b.addEventListener('click', () => navigate(b.dataset.section))
-  );
-
-  // Wire up topbar search
-  const topbarSearchInput = document.getElementById('topbar-search-input');
-  if (topbarSearchInput) {
-    topbarSearchInput.addEventListener('keydown', event => {
+  const searchButton = document.getElementById('platform-search-button');
+  const searchInput = document.getElementById('platform-search-input');
+  if (searchButton && searchInput) {
+    searchButton.addEventListener('click', searchPlatform);
+    searchInput.addEventListener('keydown', event => {
       if (event.key === 'Enter') searchPlatform();
     });
   }
-
+  document.querySelectorAll('#bottom-nav button').forEach(b =>
+    b.addEventListener('click', () => navigate(b.dataset.section))
+  );
   document.getElementById('modal-close').addEventListener('click', closeModal);
   document.getElementById('modal-overlay').addEventListener('click', e => {
     if (e.target.id === 'modal-overlay') closeModal();
   });
-
-  updateNowPlayingBar();
   navigate('feed');
 });
 

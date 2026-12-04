@@ -20,189 +20,68 @@
   <meta name="theme-color" content="#111936">
 </head>
 <body>
-  <!-- SIDEBAR -->
-  <div id="sidebar">
-    <div class="sidebar-logo">
-      <span class="sidebar-logo-icon">🎓</span>
-      <span class="sidebar-logo-text">CampusConnect</span>
-    </div>
-    
-    <nav class="sidebar-nav">
-      <button class="sidebar-nav-item active" data-section="feed">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l8 8h-6v10h-4V11H4z"/></svg>
-        Home
-      </button>
-      <button class="sidebar-nav-item" data-section="search">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-        Search
-      </button>
-      <button class="sidebar-nav-item" data-section="learning">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5zm0 18c-3.31-1.45-5.5-4.56-5.5-8V8.47l5.5-2.87 5.5 2.87V12c0 3.44-2.19 6.55-5.5 8z"/></svg>
-        Library
-      </button>
-    </nav>
-    
-    <div class="sidebar-divider"></div>
-    
-    <div class="sidebar-section">
-      <button class="sidebar-create-btn" onclick="navigate('community')">
-        <span class="sidebar-create-icon">+</span> Create Post
-      </button>
-      <button class="sidebar-create-btn" onclick="navigate('marketplace')">
-        <span class="sidebar-create-icon">+</span> List Item
-      </button>
-    </div>
-    
-    <div class="sidebar-divider"></div>
-    
-    <div class="sidebar-library">
-      <div class="sidebar-library-header">Your Campus</div>
-      <div class="sidebar-filter-pills">
-        <button class="filter-pill active">All</button>
-        <button class="filter-pill">Community</button>
-        <button class="filter-pill">Saved</button>
+  <div id="app-shell">
+    <header id="top-bar">
+      <div class="logo-area">
+        <h1 class="brand-name">CampusConnect</h1>
+        <p class="tagline">Kila Kitu Made Easy.</p>
       </div>
-      <div class="sidebar-items">
-        <div class="sidebar-item" onclick="navigate('community')">
-          <div class="sidebar-item-icon">💬</div>
-          <div class="sidebar-item-info">
-            <div class="sidebar-item-name">Community</div>
-            <div class="sidebar-item-meta">Discussions</div>
-          </div>
-        </div>
-        <div class="sidebar-item" onclick="navigate('marketplace')">
-          <div class="sidebar-item-icon">🛒</div>
-          <div class="sidebar-item-info">
-            <div class="sidebar-item-name">Marketplace</div>
-            <div class="sidebar-item-meta">Buy &amp; Sell</div>
-          </div>
-        </div>
-        <div class="sidebar-item" onclick="navigate('features')">
-          <div class="sidebar-item-icon">🎭</div>
-          <div class="sidebar-item-info">
-            <div class="sidebar-item-name">Events</div>
-            <div class="sidebar-item-meta">Upcoming</div>
-          </div>
-        </div>
-        <div class="sidebar-item" onclick="navigate('features')">
-          <div class="sidebar-item-icon">💼</div>
-          <div class="sidebar-item-info">
-            <div class="sidebar-item-name">Opportunities</div>
-            <div class="sidebar-item-meta">Jobs &amp; Internships</div>
-          </div>
-        </div>
-        <div class="sidebar-item" onclick="navigate('roommates')">
-          <div class="sidebar-item-icon">🏠</div>
-          <div class="sidebar-item-info">
-            <div class="sidebar-item-name">Accommodation</div>
-            <div class="sidebar-item-meta">Rooms &amp; Hostels</div>
-          </div>
-        </div>
-        <div class="sidebar-item" onclick="navigate('lostandfound')">
-          <div class="sidebar-item-icon">🔍</div>
-          <div class="sidebar-item-info">
-            <div class="sidebar-item-name">Lost &amp; Found</div>
-            <div class="sidebar-item-meta">Report items</div>
-          </div>
-        </div>
-        <div class="sidebar-item" onclick="navigate('institutions')">
-          <div class="sidebar-item-icon">🏫</div>
-          <div class="sidebar-item-info">
-            <div class="sidebar-item-name">Institutions</div>
-            <div class="sidebar-item-meta">231 campuses</div>
-          </div>
-        </div>
-        <div class="sidebar-item" onclick="navigate('announcements')">
-          <div class="sidebar-item-icon">📢</div>
-          <div class="sidebar-item-info">
-            <div class="sidebar-item-name">Announcements</div>
-            <div class="sidebar-item-meta">Official notices</div>
-          </div>
-        </div>
-        <div class="sidebar-item" onclick="navigate('messages')">
-          <div class="sidebar-item-icon">✉️</div>
-          <div class="sidebar-item-info">
-            <div class="sidebar-item-name">Messages</div>
-            <div class="sidebar-item-meta" id="sidebar-unread">Inbox</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- TOP BAR -->
-  <div id="topbar">
-    <div class="topbar-inner">
-      <div class="topbar-nav-btns">
-        <button class="topbar-nav-btn" id="topbar-back" onclick="historyBack()">‹</button>
-        <button class="topbar-nav-btn" id="topbar-fwd" onclick="historyForward()">›</button>
-      </div>
-      <div class="topbar-search" id="topbar-search-wrap" style="display:none">
-        <input type="text" id="topbar-search-input" placeholder="What do you want to find?">
-      </div>
-      <div class="topbar-right">
+      <div id="header-actions">
+        <label class="theme-control">
+          <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 3v2m0 14v2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42M3 12h2m14 0h2M5.64 18.36l1.42-1.42m9.88-9.88 1.42-1.42"></path>
+            <circle cx="12" cy="12" r="4"></circle>
+          </svg>
+          <select id="theme-select" aria-label="Choose appearance">
+            <option value="system">Device</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
         <div id="account-bar"></div>
       </div>
+    </header>
+    <div id="opening-confetti" aria-hidden="true"></div>
+    <section class="welcome-panel" aria-label="Welcome to CampusConnect">
+      <div class="welcome-copy">
+        <span class="welcome-eyebrow">YOUR CAMPUS, CONNECTED</span>
+        <h2>Everything campus.<br><span>All in one place.</span></h2>
+        <p>Meet your community, find what you need, and make your next move.</p>
+      </div>
+      <div class="platform-search">
+        <label class="sr-only" for="platform-search-input">Search CampusConnect</label>
+        <input id="platform-search-input" type="search" placeholder="Search posts, marketplace, news, institutions..." autocomplete="off">
+        <button id="platform-search-button" type="button" aria-label="Search CampusConnect">Search</button>
+      </div>
+    </section>
+    <div id="adsense-slot" class="advertise-strip">
+      <span class="advertise-icon" aria-hidden="true">✦</span>
+      <span><strong>Reach students across Kenya.</strong> Advertise with CampusConnect.</span>
+      <a href="/advertiser">Explore advertising</a>
     </div>
-  </div>
-
-  <!-- MAIN CONTENT -->
-  <main id="main-content">
-    <div class="spinner"></div>
-  </main>
-
-  <!-- NOW PLAYING BAR (REPURPOSED AS STATUS BAR) -->
-  <div id="now-playing-bar">
-    <div class="npb-left">
-      <div class="npb-institution" id="npb-institution">
-        <span class="npb-inst-icon">🏫</span>
-        <div class="npb-inst-info">
-          <span class="npb-inst-name" id="npb-inst-name">Select your campus</span>
-          <span class="npb-inst-sub">CampusConnect</span>
-        </div>
+    <main id="main-content"><div class="spinner"></div></main>
+    <nav id="bottom-nav" aria-label="Main navigation">
+      <button data-section="feed"><span class="nav-icon">&#127968;</span><span>Feed</span></button>
+      <button data-section="community"><span class="nav-icon">&#128172;</span><span>Community</span></button>
+      <button data-section="marketplace"><span class="nav-icon">&#128722;</span><span>Market</span></button>
+      <button data-section="lostandfound"><span class="nav-icon">&#128269;</span><span>Lost &amp; Found</span></button>
+      <button data-section="announcements"><span class="nav-icon">&#128226;</span><span>News</span></button>
+      <button data-section="institutions"><span class="nav-icon">&#127978;</span><span>Institutions</span></button>
+      <button data-section="messages" style="position:relative"><span class="nav-icon">💬</span><span>Messages</span></button>
+      <button data-section="roommates"><span class="nav-icon">🏠</span><span>Roommates</span></button>
+      <button data-section="learning"><span class="nav-icon">📚</span><span>Learn</span></button>
+    </nav>
+    <div id="fab-container">
+      <button id="fab-btn" style="display:none">+ Post</button>
+    </div>
+    <div id="modal-overlay">
+      <div id="modal-box">
+        <button id="modal-close">&times;</button>
+        <div id="modal-body"></div>
       </div>
     </div>
-    <div class="npb-center">
-      <button class="npb-btn" onclick="navigate('community')" title="Community">💬</button>
-      <button class="npb-btn npb-main" onclick="navigate('feed')" title="Home">🏠</button>
-      <button class="npb-btn" onclick="navigate('marketplace')" title="Marketplace">🛒</button>
-    </div>
-    <div class="npb-right">
-      <div id="notif-container">
-        <button id="notif-bell" class="npb-icon-btn">🔔<span id="notif-badge" style="display:none"></span></button>
-      </div>
-      <button class="npb-icon-btn" onclick="navigate('messages')" title="Messages">✉️</button>
-    </div>
+    <div id="toast-container"></div>
   </div>
-
-  <!-- BOTTOM NAV (MOBILE ONLY) -->
-  <nav id="bottom-nav" aria-label="Main navigation">
-    <button data-section="feed"><span class="nav-icon">🏠</span><span>Feed</span></button>
-    <button data-section="community"><span class="nav-icon">💬</span><span>Community</span></button>
-    <button data-section="marketplace"><span class="nav-icon">🛒</span><span>Market</span></button>
-    <button data-section="lostandfound"><span class="nav-icon">🔍</span><span>Lost &amp; Found</span></button>
-    <button data-section="announcements"><span class="nav-icon">📢</span><span>News</span></button>
-    <button data-section="institutions"><span class="nav-icon">🏫</span><span>Institutions</span></button>
-    <button data-section="messages"><span class="nav-icon">✉️</span><span>Messages</span></button>
-    <button data-section="roommates"><span class="nav-icon">🏠</span><span>Roommates</span></button>
-    <button data-section="learning"><span class="nav-icon">📚</span><span>Learn</span></button>
-  </nav>
-
-  <!-- FAB -->
-  <div id="fab-container">
-    <button id="fab-btn" style="display:none">+ Post</button>
-  </div>
-
-  <!-- MODAL -->
-  <div id="modal-overlay">
-    <div id="modal-box">
-      <button id="modal-close">&times;</button>
-      <div id="modal-body"></div>
-    </div>
-  </div>
-
-  <!-- TOAST -->
-  <div id="toast-container"></div>
   <script src="/static/js/app.js"></script>
   <script src="/static/js/feed.js?v=home-feature-grid-1"></script>
   <script src="/static/js/community.js"></script>

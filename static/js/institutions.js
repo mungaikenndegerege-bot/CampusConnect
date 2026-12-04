@@ -512,19 +512,25 @@ function selectMyInstitution(inst) {
 }
 
 function renderMyInstitutionBadge() {
-  // Update the now-playing bar institution display
-  const myInst = getMyInstitution();
-  const nameEl = document.getElementById('npb-inst-name');
-  if (nameEl) {
-    nameEl.textContent = myInst ? (myInst.abbreviation || myInst.name) : 'Select your campus';
-  }
+  const existing = document.getElementById('my-inst-badge');
+  if (existing) existing.remove();
 
-  // Also make it clickable to navigate to institutions
-  const instBlock = document.getElementById('npb-institution');
-  if (instBlock) {
-    instBlock.style.cursor = 'pointer';
-    instBlock.onclick = () => navigate('institutions');
-  }
+  const myInst = getMyInstitution();
+  if (!myInst) return;
+
+  const topBar = document.getElementById('top-bar');
+  if (!topBar) return;
+
+  const badge = document.createElement('div');
+  badge.id = 'my-inst-badge';
+  badge.className = 'my-institution-badge';
+  badge.innerHTML = `🏫 <strong>${escHtml(myInst.abbreviation || myInst.name)}</strong> <a href="#" id="inst-badge-change">Change</a>`;
+  topBar.appendChild(badge);
+
+  document.getElementById('inst-badge-change').addEventListener('click', e => {
+    e.preventDefault();
+    navigate('institutions');
+  });
 }
 
 // Run on page load
