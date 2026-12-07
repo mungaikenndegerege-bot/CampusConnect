@@ -85,6 +85,13 @@ def ai_chat():
             })
         return jsonify({'reply': text, 'error': False})
     except Exception as e:
+        # Check if it's a credits/billing error
+        err_str = str(e).lower()
+        if '429' in err_str or 'credit' in err_str or 'billing' in err_str or 'quota' in err_str:
+            return jsonify({
+                'reply': 'The AI assistant is temporarily unavailable. Please try again later.',
+                'error': True,
+            })
         return jsonify({
             'reply': 'Sorry, I could not process your request right now. Please try again later.',
             'error': True,
