@@ -7,41 +7,52 @@ from app.ratelimit import check_rate_limit
 
 ai_bp = Blueprint('ai_bp', __name__)
 
-GEMINI_URL = (
-    'https://generativelanguage.googleapis.com/v1beta/models/'
-    'gemini-1.5-flash:generateContent'
-)
+OPENAI_URL = 'https://api.openai.com/v1/chat/completions'
+OPENAI_MODEL = 'gpt-4o-mini'   # cheap, fast, excellent quality
 
 SYSTEM_PROMPT = (
-    'You are a helpful study assistant for Kenyan university and college students on CampusConnect. '
-    'Help with academic questions, explain concepts, assist with assignments, and provide study tips. '
-    'Be concise, friendly and encouraging. Focus on Kenyan curriculum and context where relevant. '
+    'You are a helpful study assistant for Kenyan university and college students '
+    'on CampusConnect. Help with academic questions, explain concepts, assist with '
+    'assignments, and provide study tips. Be concise, friendly and encouraging. '
+    'Focus on Kenyan curriculum and context where relevant. '
     'Never generate harmful, explicit or inappropriate content.'
 )
 
 
-def _call_gemini(contents, timeout=15):
-    """Call the Gemini API. Returns response text or raises an exception."""
-    api_key = os.environ.get('GEMINI_API_KEY', '')
-    if not api_key:
+def _get_key():
+    """Return the OpenAI API key from environment, or None."""
+    return os.environ.get('OPENAI_API_KEY', '').strip() or None
+
+
+def _call_openai(messages, timeout=15, max_tokens=800):
+    """Call OpenAI Chat Completions. Returns (text, error_str)."""
+    key = _get_key()
+    if not key:
         return None, 'missing_key'
     resp = requests.post(
-        GEMINI_URL,
-        params={'key': api_key},
-        json={'contents': contents},
+        OPENAI_URL,
+        headers={
+            'Authorization': f'Bearer {key}',
+            'Content-Type': 'application/json',
+        },
+        json={
+            'model': OPENAI_MODEL,
+            'messages': messages,
+            'max_tokens': max_tokens,
+            'temperature': 0.7,
+        },
         timeout=timeout,
     )
     resp.raise_for_status()
-    data = resp.json()
-    text = data['candidates'][0]['content']['parts'][0]['text']
-    return text, None
+    return resp.json()['choices'][0]['message']['content'], None
 
+
+# ── CHAT ────────────────────────────────────────────────────────────────
 
 @ai_bp.route('/api/ai/chat', methods=['POST'])
 @check_rate_limit(10, 3600)
 def ai_chat():
-    api_key = os.environ.get('GEMINI_API_KEY', '')
-    if not api_key:
+    if not _get_key():
         return jsonify({
             'reply': 'AI assistant is not configured yet. Please contact the admin.',
             'error': True,
@@ -55,89 +66,88 @@ def ai_chat():
     raw_history = body.get('history', [])
     if not isinstance(raw_history, list):
         raw_history = []
-    history = raw_history[-10:]
 
-    # Build contents array: system prompt as first user turn, then history, then current message
-    contents = [
-        {'role': 'user', 'parts': [{'text': SYSTEM_PROMPT}]},
-        {'role': 'model', 'parts': [{'text': 'Understood! I am ready to help Kenyan students with their studies.'}]},
-    ]
-    for entry in history:
+    # Build OpenAI messages array
+    messages = [{'role': 'system', 'content': SYSTEM_PROMPT}]
+    for entry in raw_history[-10:]:
         role = entry.get('role', 'user')
-        content_text = str(entry.get('content', ''))
-        gemini_role = 'model' if role == 'assistant' else 'user'
-        contents.append({'role': gemini_role, 'parts': [{'text': content_text}]})
-    contents.append({'role': 'user', 'parts': [{'text': message}]})
+        if role not in ('user', 'assistant'):
+            role = 'user'
+        messages.append({'role': role, 'content': str(entry.get('content', ''))})
+    messages.append({'role': 'user', 'content': message})
 
     try:
-        text, err = _call_gemini(contents, timeout=15)
+        text, err = _call_openai(messages, timeout=20, max_tokens=800)
         if err:
             return jsonify({
                 'reply': 'AI assistant is not configured yet. Please contact the admin.',
                 'error': True,
             })
         return jsonify({'reply': text, 'error': False})
-    except Exception:
+    except Exception as e:
         return jsonify({
             'reply': 'Sorry, I could not process your request right now. Please try again later.',
             'error': True,
         })
 
 
+# ── POLISH ───────────────────────────────────────────────────────────────
+
 @ai_bp.route('/api/ai/polish', methods=['POST'])
 @check_rate_limit(5, 3600)
 def ai_polish():
-    api_key = os.environ.get('GEMINI_API_KEY', '')
     body = request.get_json(silent=True) or {}
     text = str(body.get('text', '')).strip()
 
-    if not api_key:
+    if not _get_key() or not text:
         return jsonify({'improved': text, 'error': True})
 
-    if not text:
-        return jsonify({'improved': text, 'error': True})
-
-    prompt = (
-        'You are a writing assistant for a student community platform. '
-        'Improve this student post to make it clearer, more engaging and well-structured. '
-        'Keep the original meaning and voice. Return ONLY the improved text, no explanations. '
-        f'Original post: {text}'
-    )
-    contents = [{'role': 'user', 'parts': [{'text': prompt}]}]
+    messages = [
+        {'role': 'system', 'content': (
+            'You are a writing assistant for a student community platform. '
+            'Improve the given student post to make it clearer, more engaging '
+            'and well-structured. Keep the original meaning and voice. '
+            'Return ONLY the improved text, no explanations, no preamble.'
+        )},
+        {'role': 'user', 'content': text},
+    ]
 
     try:
-        improved, err = _call_gemini(contents, timeout=15)
+        improved, err = _call_openai(messages, timeout=15, max_tokens=600)
         if err or not improved:
             return jsonify({'improved': text, 'error': True})
-        return jsonify({'improved': improved, 'error': False})
+        return jsonify({'improved': improved.strip(), 'error': False})
     except Exception:
         return jsonify({'improved': text, 'error': True})
 
 
+# ── MODERATE ─────────────────────────────────────────────────────────────
+
 @ai_bp.route('/api/ai/moderate', methods=['POST'])
 def ai_moderate():
-    """Internal moderation endpoint. Never blocks a post on AI failure."""
-    api_key = os.environ.get('GEMINI_API_KEY', '')
-    if not api_key:
+    """Internal moderation. NEVER blocks a post on AI failure."""
+    if not _get_key():
         return jsonify({'safe': True, 'reason': None})
 
     body = request.get_json(silent=True) or {}
-    text = str(body.get('text', ''))
-    title = str(body.get('title', ''))
+    text  = str(body.get('text',  ''))[:2000]
+    title = str(body.get('title', ''))[:200]
 
-    prompt = (
-        'You are a content moderator for a Kenyan student community. '
-        'Analyze this post and respond with ONLY a JSON object with two fields: '
-        'safe (boolean) and reason (string, max 20 words, only if not safe). '
-        f'Post title: {title}. Post body: {text}'
-    )
-    contents = [{'role': 'user', 'parts': [{'text': prompt}]}]
+    messages = [
+        {'role': 'system', 'content': (
+            'You are a content moderator for a Kenyan student community platform. '
+            'Respond with ONLY a valid JSON object — no markdown, no code fences — '
+            'with exactly two fields: "safe" (boolean) and "reason" '
+            '(string of max 20 words explaining why if not safe, otherwise null).'
+        )},
+        {'role': 'user', 'content': f'Title: {title}\nBody: {text}'},
+    ]
 
     try:
-        raw, err = _call_gemini(contents, timeout=8)
+        raw, err = _call_openai(messages, timeout=8, max_tokens=80)
         if err or not raw:
             return jsonify({'safe': True, 'reason': None})
-        match = re.search(r'\{.*\}', raw, re.DOTALL)
+        match = re.search(r'\{.*?\}', raw, re.DOTALL)
         if not match:
             return jsonify({'safe': True, 'reason': None})
         verdict = json.loads(match.group())
