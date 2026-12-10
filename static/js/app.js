@@ -255,14 +255,26 @@ function showOpeningConfetti() {
 function renderHeroBanner() {
   const wrap = document.getElementById('hero-banner-wrap');
   if (!wrap) return;
+  const inst = (() => { try { return JSON.parse(localStorage.getItem('cc_my_institution') || '{}'); } catch(e) { return {}; } })();
+  const instName = inst.name ? `<span class="hero-inst-badge">🏫 ${escHtml(inst.name)}</span>` : '';
   wrap.innerHTML = `
     <div class="hero-banner" role="banner">
       <div class="hero-content">
-        <h2 class="hero-title">Your campus.<br>Your <span class="accent">community.</span></h2>
-        <p class="hero-sub">Connect, discover, share and grow with students across Kenya.</p>
-        <button class="hero-btn" onclick="navigate('features')">Explore Features →</button>
+        ${instName}
+        <h1 class="hero-title">Your campus.<br><span class="hero-accent">Your world.</span></h1>
+        <p class="hero-sub">Discover people, opportunities, communities and everything happening around campus.</p>
+        <div class="hero-actions">
+          <button class="btn-primary hero-cta" onclick="navigate('community')">Join the community</button>
+          <button class="btn-outline hero-cta-ghost" onclick="navigate('institutions')">Find your campus</button>
+        </div>
       </div>
-      <span class="hero-campus-watermark" aria-hidden="true">CampusConnect</span>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hero-stats">
+          <div class="hero-stat"><span class="hero-stat-num">231</span><span class="hero-stat-label">Institutions</span></div>
+          <div class="hero-stat"><span class="hero-stat-num">∞</span><span class="hero-stat-label">Students</span></div>
+          <div class="hero-stat"><span class="hero-stat-num">🇰🇪</span><span class="hero-stat-label">Kenya</span></div>
+        </div>
+      </div>
     </div>`;
 }
 
@@ -271,12 +283,12 @@ function renderShortcuts() {
   const wrap = document.getElementById('shortcuts-wrap');
   if (!wrap) return;
   const items = [
-    { section: 'community',    icon: '👥', label: 'Community',    sub: 'Join discussions',   cls: 'sc-community' },
+    { section: 'community',    icon: '👥', label: 'Community',    sub: 'Discussions',        cls: 'sc-community' },
     { section: 'marketplace',  icon: '🛒', label: 'Marketplace',  sub: 'Buy & Sell',         cls: 'sc-marketplace' },
-    { section: 'lostandfound', icon: '🔍', label: 'Lost & Found', sub: 'Find or report',     cls: 'sc-lostandfound' },
+    { section: 'lostandfound', icon: '🔍', label: 'Lost & Found', sub: 'Find items',         cls: 'sc-lostandfound' },
     { section: 'announcements',icon: '📰', label: 'News',         sub: 'Stay updated',       cls: 'sc-news' },
+    { section: 'events',       icon: '📅', label: 'Events',       sub: 'Upcoming events',    cls: 'sc-news' },
     { section: 'roommates',    icon: '🏠', label: 'Roommates',    sub: 'Find a roommate',    cls: 'sc-roommates' },
-    { section: 'learning',     icon: '📚', label: 'Learn',        sub: 'Access resources',   cls: 'sc-learn' },
     { section: 'institutions', icon: '🏫', label: 'Institutions', sub: 'Explore colleges',   cls: 'sc-institutions' },
     { section: 'messages',     icon: '💬', label: 'Messages',     sub: 'Chat easily',        cls: 'sc-messages' },
   ];
@@ -354,6 +366,28 @@ function updateAvatarDisplays() {
   const mobileAvatar = document.getElementById('mobile-avatar');
   if (desktopAvatar) desktopAvatar.textContent = letter;
   if (mobileAvatar) mobileAvatar.textContent = letter;
+}
+
+// ── Update sidebar unread message badge ──────────────────────────────
+function updateNavBadges(count) {
+  const badge = document.querySelector('#sidebar .sidebar-nav-item[data-section="messages"] .sidebar-nav-badge');
+  if (!badge) {
+    // Create badge if it doesn't exist yet
+    const msgItem = document.querySelector('#sidebar .sidebar-nav-item[data-section="messages"]');
+    if (msgItem && count > 0) {
+      const b = document.createElement('span');
+      b.className = 'sidebar-nav-badge';
+      b.textContent = count > 99 ? '99+' : count;
+      msgItem.appendChild(b);
+    }
+    return;
+  }
+  if (count > 0) {
+    badge.textContent = count > 99 ? '99+' : count;
+    badge.style.display = '';
+  } else {
+    badge.style.display = 'none';
+  }
 }
 
 document.addEventListener('DOMContentLoaded', async () => {

@@ -193,9 +193,9 @@ async function openDetailModal(id, section) {
 function renderPostCard(p) {
   const instHtml = p.institution_name ? `<span class="poster-meta">🏫 ${escHtml(p.institution_name)}</span>` : '';
   const verifiedHtml = p.institution_id ? `<span class="verified-badge" title="Verified institution post" aria-label="Verified">✓</span>` : '';
-  return `<div class="card" data-id="${p.id}" data-section="community">
+  return `<div class="post-card card" data-id="${p.id}" data-section="community">
     <div class="card-header">
-      <div class="avatar">${escHtml(avatarLetter(p.poster_name))}</div>
+      <div class="avatar" style="background:var(--navy)">${escHtml(avatarLetter(p.poster_name))}</div>
       <div class="poster-info">
         <div class="poster-name">${escHtml(p.poster_name)}${verifiedHtml}</div>
         <div class="post-time">${timeAgo(p.created_at)} ${instHtml}</div>
@@ -203,15 +203,14 @@ function renderPostCard(p) {
       <button class="post-three-dot" onclick="event.stopPropagation();openReportModal('post',${p.id})" aria-label="More options" title="Report post">⋯</button>
     </div>
     <div class="card-title">${escHtml(p.title)}</div>
-    <div class="card-body">${escHtml(p.body)}</div>
+    <div class="card-body" style="line-height:1.6">${escHtml(p.body)}</div>
     ${p.file_url && p.file_type === 'image' ? `<img src="${escHtml(p.file_url)}" class="card-image" alt="">` : ''}
-    ${p.file_url && p.file_type === 'file' ? `<a href="${escHtml(p.file_url)}" target="_blank" style="color:var(--royal);font-size:.85rem">📎 View Attachment</a>` : ''}
-    <div class="card-meta"><span class="badge">${escHtml(p.topic || 'General')}</span><span class="badge badge-accent">Community</span></div>
+    ${p.file_url && p.file_type === 'file' ? `<a href="${escHtml(p.file_url)}" target="_blank" style="color:var(--blue);font-size:.85rem">📎 View Attachment</a>` : ''}
+    <div class="card-meta"><span class="badge">${escHtml(p.topic || 'General')}</span><span class="badge badge-blue">Community</span></div>
     <div class="post-action-bar">
-      <button class="post-action-btn" onclick="event.stopPropagation()">❤️ Like</button>
+      <button class="post-action-btn" onclick="event.stopPropagation()">👍 Like</button>
       <button class="post-action-btn" onclick="event.stopPropagation()">💬 Comment</button>
-      <button class="post-action-btn" onclick="event.stopPropagation()">↗️ Share</button>
-      <button class="post-three-dot" style="margin-left:auto" onclick="event.stopPropagation();openReportModal('post',${p.id})" aria-label="Report" title="Report">⋯</button>
+      <button class="post-action-btn" onclick="event.stopPropagation()">↗ Share</button>
     </div>
   </div>`;
 }
