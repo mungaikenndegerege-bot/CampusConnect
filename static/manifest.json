@@ -1,13 +1,33 @@
 {
   "name": "CampusConnect",
   "short_name": "CampusConnect",
-  "description": "Kila Kitu Made Easy — open student community",
+  "description": "Kila Kitu Made Easy — Kenya's Digital Campus Ecosystem",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f5f5f5",
-  "theme_color": "#6C3CE1",
+  "orientation": "portrait",
+  "background_color": "#06265F",
+  "theme_color": "#06265F",
   "icons": [
-    { "src": "/static/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/static/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
-  ]
+    {
+      "src": "/static/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/icons/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ],
+  "categories": ["education", "social"],
+  "screenshots": [],
+  "lang": "en-KE"
 }
