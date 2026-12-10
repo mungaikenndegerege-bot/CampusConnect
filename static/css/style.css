@@ -94,13 +94,19 @@ select:focus-visible {
    DESKTOP THREE-COLUMN LAYOUT (≥900px)
    ===================================================================== */
 @media (min-width: 900px) {
-  body { display: grid; grid-template-columns: 240px 1fr 320px; grid-template-rows: auto 1fr; min-height: 100vh; }
+  #app-shell {
+    display: grid;
+    grid-template-columns: 240px 1fr 320px;
+    grid-template-rows: auto 1fr;
+    min-height: 100vh;
+  }
 
   /* Sidebar occupies full left column */
   #sidebar { display: flex !important; grid-column: 1; grid-row: 1 / 3; }
 
   /* Mobile header hidden on desktop */
   #top-bar { display: none !important; }
+  #mobile-search-bar { display: none !important; }
 
   /* Desktop top bar inside main column */
   #desktop-topbar {
@@ -123,6 +129,9 @@ select:focus-visible {
     grid-column: 3;
     grid-row: 1 / 3;
   }
+
+  /* Footer spans all columns */
+  #app-footer { grid-column: 1 / 4; }
 
   /* Hide mobile bottom nav */
   #bottom-nav { display: none !important; }
