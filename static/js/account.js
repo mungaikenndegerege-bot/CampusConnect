@@ -31,20 +31,35 @@ async function accountApi(method, path, body) {
 }
 
 function renderAccountBar() {
+  // Sidebar / desktop account bar
   const bar = document.getElementById('account-bar');
-  if (!bar) return;
+  // Topbar account area
+  const topbarArea = document.getElementById('topbar-account-area');
   const account = getAccountData();
+
   if (account) {
-    bar.innerHTML = `
-      <button class="account-bar-btn" onclick="showMyPosts()">My Posts</button>
-      <button class="account-bar-btn" onclick="showSavedItems()">🔖 Saved</button>
-      <button class="account-bar-btn" onclick="signOut()">Sign Out</button>
-    `;
+    if (bar) {
+      bar.innerHTML = `
+        <button class="account-bar-btn" onclick="showMyPosts()">My Posts</button>
+        <button class="account-bar-btn" onclick="showSavedItems()">🔖 Saved</button>
+        <button class="account-bar-btn" onclick="signOut()">Sign Out</button>`;
+    }
+    if (topbarArea) {
+      topbarArea.innerHTML = `
+        <button class="topbar-account-btn" onclick="showSavedItems()">🔖 Saved</button>
+        <button class="topbar-account-btn" onclick="signOut()">Sign Out</button>`;
+    }
   } else {
-    bar.innerHTML = `
-      <button class="account-bar-btn" onclick="openAccountModal()">Sign In / Register</button>
-    `;
+    if (bar) {
+      bar.innerHTML = `<button class="account-bar-btn" onclick="openAccountModal()">Sign In / Register</button>`;
+    }
+    if (topbarArea) {
+      topbarArea.innerHTML = `<button class="topbar-account-btn" onclick="openAccountModal()">Sign In / Register</button>`;
+    }
   }
+
+  // Update avatar letters
+  if (typeof updateAvatarDisplays === 'function') updateAvatarDisplays();
 }
 
 async function showSavedItems() {

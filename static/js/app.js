@@ -107,9 +107,17 @@ function renderAdBanner(ad) {
 
 function navigate(section) {
   state.section = section;
-  document.querySelectorAll('#bottom-nav button').forEach(b =>
+
+  // Mobile bottom nav active state
+  document.querySelectorAll('#bottom-nav button[data-section]').forEach(b =>
     b.classList.toggle('active', b.dataset.section === section)
   );
+
+  // Sidebar active state
+  document.querySelectorAll('#sidebar .sidebar-nav-item').forEach(b =>
+    b.classList.toggle('active', b.dataset.section === section)
+  );
+
   const fab = document.getElementById('fab-btn');
   const fabLabels = { community: '\u270f\ufe0f Post', marketplace: '+ List Item', lostandfound: '+ Report' };
   if (fabLabels[section]) {
@@ -119,8 +127,28 @@ function navigate(section) {
   } else {
     fab.style.display = 'none';
   }
-  const renders = { feed: renderFeed, community: renderCommunity, marketplace: renderMarketplace, lostandfound: renderLostFound, announcements: renderAnnouncements, institutions: renderInstitutions, features: renderFeatureHub, messages: renderMessages, roommates: renderRoommates, learning: renderLearning };
-  renders[section]();
+
+  // Hide/show hero + shortcuts only on feed section
+  const heroWrap = document.getElementById('hero-banner-wrap');
+  const shortcutsWrap = document.getElementById('shortcuts-wrap');
+  if (heroWrap) heroWrap.style.display = section === 'feed' ? '' : 'none';
+  if (shortcutsWrap) shortcutsWrap.style.display = section === 'feed' ? '' : 'none';
+
+  const renders = {
+    feed: renderFeed,
+    community: renderCommunity,
+    marketplace: renderMarketplace,
+    lostandfound: renderLostFound,
+    announcements: renderAnnouncements,
+    institutions: renderInstitutions,
+    features: renderFeatureHub,
+    messages: renderMessages,
+    roommates: renderRoommates,
+    learning: renderLearning,
+    events: renderEvents,
+    opportunities: renderOpportunities
+  };
+  if (renders[section]) renders[section]();
 }
 
 async function searchPlatform() {
@@ -223,25 +251,164 @@ function showOpeningConfetti() {
   }
 }
 
+// ── Hero banner HTML ──────────────────────────────────────────────────
+function renderHeroBanner() {
+  const wrap = document.getElementById('hero-banner-wrap');
+  if (!wrap) return;
+  wrap.innerHTML = `
+    <div class="hero-banner" role="banner">
+      <div class="hero-content">
+        <h2 class="hero-title">Your campus.<br>Your <span class="accent">community.</span></h2>
+        <p class="hero-sub">Connect, discover, share and grow with students across Kenya.</p>
+        <button class="hero-btn" onclick="navigate('features')">Explore Features →</button>
+      </div>
+      <span class="hero-campus-watermark" aria-hidden="true">CampusConnect</span>
+    </div>`;
+}
+
+// ── Shortcut grid HTML ────────────────────────────────────────────────
+function renderShortcuts() {
+  const wrap = document.getElementById('shortcuts-wrap');
+  if (!wrap) return;
+  const items = [
+    { section: 'community',    icon: '👥', label: 'Community',    sub: 'Join discussions',   cls: 'sc-community' },
+    { section: 'marketplace',  icon: '🛒', label: 'Marketplace',  sub: 'Buy & Sell',         cls: 'sc-marketplace' },
+    { section: 'lostandfound', icon: '🔍', label: 'Lost & Found', sub: 'Find or report',     cls: 'sc-lostandfound' },
+    { section: 'announcements',icon: '📰', label: 'News',         sub: 'Stay updated',       cls: 'sc-news' },
+    { section: 'roommates',    icon: '🏠', label: 'Roommates',    sub: 'Find a roommate',    cls: 'sc-roommates' },
+    { section: 'learning',     icon: '📚', label: 'Learn',        sub: 'Access resources',   cls: 'sc-learn' },
+    { section: 'institutions', icon: '🏫', label: 'Institutions', sub: 'Explore colleges',   cls: 'sc-institutions' },
+    { section: 'messages',     icon: '💬', label: 'Messages',     sub: 'Chat easily',        cls: 'sc-messages' },
+  ];
+  const tiles = items.map(it => `
+    <button class="shortcut-item" onclick="navigate('${it.section}')" aria-label="${it.label}">
+      <div class="shortcut-icon ${it.cls}" aria-hidden="true">${it.icon}</div>
+      <span class="shortcut-label">${it.label}</span>
+      <span class="shortcut-sub">${it.sub}</span>
+    </button>`).join('');
+  wrap.innerHTML = `<div class="shortcuts-card"><div class="shortcuts-grid">${tiles}</div></div>`;
+}
+
+// ── Right column loaders ──────────────────────────────────────────────
+async function loadRightColumn() {
+  // Events
+  try {
+    const data = await api('GET', '/api/events?per_page=3');
+    const items = (data.items || []).slice(0, 3);
+    const el = document.getElementById('right-events');
+    if (!el) return;
+    if (!items.length) {
+      el.innerHTML = '<p style="font-size:0.82rem;color:var(--text-muted);text-align:center;padding:12px">No upcoming events.</p>';
+    } else {
+      el.innerHTML = items.map(ev => {
+        const d = new Date(ev.starts_at);
+        const month = d.toLocaleString('en', { month: 'short' });
+        const day = d.getDate();
+        return `<div class="event-item">
+          <div class="event-date-box">
+            <div class="event-date-month">${month}</div>
+            <div class="event-date-day">${day}</div>
+          </div>
+          <div class="event-info">
+            <div class="event-title">${escHtml(ev.title)}</div>
+            <div class="event-venue">📍 ${escHtml(ev.venue || 'TBA')}</div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+  } catch(e) {
+    const el = document.getElementById('right-events');
+    if (el) el.innerHTML = '<p style="font-size:0.82rem;color:var(--text-muted);text-align:center;padding:12px">Could not load events.</p>';
+  }
+
+  // Communities / institutions
+  try {
+    const data = await api('GET', '/api/institutions/popular');
+    const items = (Array.isArray(data) ? data : (data.institutions || data.items || [])).slice(0, 5);
+    const el = document.getElementById('right-communities');
+    if (!el) return;
+    if (!items.length) {
+      el.innerHTML = '<p style="font-size:0.82rem;color:var(--text-muted);text-align:center;padding:12px">No communities yet.</p>';
+    } else {
+      el.innerHTML = items.map(inst => `
+        <div class="community-item">
+          <div class="community-initial">${escHtml((inst.abbreviation || inst.name || '?')[0].toUpperCase())}</div>
+          <div class="community-info">
+            <div class="community-name">${escHtml(inst.abbreviation || inst.name)}</div>
+            <div class="community-members">${inst.student_count ? inst.student_count + ' members' : ''}</div>
+          </div>
+          <button class="community-join-btn" onclick="openInstitutionCommunity(${inst.id})">Join</button>
+        </div>`).join('');
+    }
+  } catch(e) {
+    const el = document.getElementById('right-communities');
+    if (el) el.innerHTML = '<p style="font-size:0.82rem;color:var(--text-muted);text-align:center;padding:12px">Could not load.</p>';
+  }
+}
+
+// ── Update avatar displays ────────────────────────────────────────────
+function updateAvatarDisplays() {
+  const account = typeof getAccountData === 'function' ? getAccountData() : null;
+  const letter = account ? account.name[0].toUpperCase() : '?';
+  const desktopAvatar = document.getElementById('desktop-avatar');
+  const mobileAvatar = document.getElementById('mobile-avatar');
+  if (desktopAvatar) desktopAvatar.textContent = letter;
+  if (mobileAvatar) mobileAvatar.textContent = letter;
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   initializeThemeControl();
   showOpeningConfetti();
+
   try { state.ads = await api('GET', '/api/ads/active'); } catch(e) { state.ads = []; }
-  const searchButton = document.getElementById('platform-search-button');
+
+  // Mobile search input
   const searchInput = document.getElementById('platform-search-input');
-  if (searchButton && searchInput) {
-    searchButton.addEventListener('click', searchPlatform);
+  if (searchInput) {
     searchInput.addEventListener('keydown', event => {
       if (event.key === 'Enter') searchPlatform();
     });
   }
-  document.querySelectorAll('#bottom-nav button').forEach(b =>
+
+  // Desktop search input
+  const desktopSearchInput = document.getElementById('desktop-search-input');
+  if (desktopSearchInput) {
+    desktopSearchInput.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        // Temporarily mirror value to platform-search-input for searchPlatform()
+        const legacy = document.getElementById('platform-search-input');
+        if (legacy) legacy.value = desktopSearchInput.value;
+        searchPlatform();
+      }
+    });
+  }
+
+  // Bottom nav buttons
+  document.querySelectorAll('#bottom-nav button[data-section]').forEach(b =>
     b.addEventListener('click', () => navigate(b.dataset.section))
   );
+
   document.getElementById('modal-close').addEventListener('click', closeModal);
   document.getElementById('modal-overlay').addEventListener('click', e => {
     if (e.target.id === 'modal-overlay') closeModal();
   });
+
+  // Build hero + shortcuts
+  renderHeroBanner();
+  renderShortcuts();
+
+  // Load right column data
+  loadRightColumn();
+
+  // Update avatar
+  updateAvatarDisplays();
+
+  // Desktop avatar click → open account modal
+  const desktopAvatar = document.getElementById('desktop-avatar');
+  if (desktopAvatar) desktopAvatar.addEventListener('click', openAccountModal);
+  const mobileAvatar = document.getElementById('mobile-avatar');
+  if (mobileAvatar) mobileAvatar.addEventListener('click', openAccountModal);
+
   navigate('feed');
 });
 

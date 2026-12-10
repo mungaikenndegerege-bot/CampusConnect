@@ -4,20 +4,50 @@ async function renderFeed() {
   try {
     const items = await api('GET', '/api/feed');
     const withAds = injectAds(items);
+
+    // Build composer avatar initial
+    const account = typeof getAccountData === 'function' ? getAccountData() : null;
+    const composerLetter = account ? account.name[0].toUpperCase() : '?';
+
+    const composerHtml = `
+      <div class="post-composer" onclick="openCommunityForm()" role="button" tabindex="0" aria-label="Create a post">
+        <div class="composer-avatar" aria-hidden="true">${composerLetter}</div>
+        <div class="composer-input-fake">Share something with the CampusConnect community...</div>
+        <button class="composer-post-btn" onclick="event.stopPropagation();openCommunityForm()" aria-label="Create post">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          Post
+        </button>
+      </div>`;
+
     if (!withAds.length) {
-      mc.innerHTML = `${renderFeatureGrid()}<div class="empty-state"><div class="empty-icon">&#127968;</div><p>No posts yet. Be the first!</p></div>`;
+      mc.innerHTML = `
+        <div class="feed-section">
+          <div class="section-row">
+            <span class="section-title">🔥 Campus Feed</span>
+          </div>
+          ${composerHtml}
+          ${renderFeatureGrid()}
+          <div class="empty-state"><div class="empty-icon">🏘</div><p>No posts yet. Be the first!</p></div>
+        </div>`;
       wireFeatureGrid(mc);
       return;
     }
-    let html = `${renderFeatureGrid()}<div class="section-header"><h2 class="section-title">&#127968; Feed &mdash; What\'s happening</h2></div>`;
 
     // Institution quick-access
     const myInst = (() => { try { return JSON.parse(localStorage.getItem('cc_my_institution') || 'null'); } catch(e) { return null; } })();
-    if (myInst && myInst.id) {
-      html += `<div style="margin-bottom:12px"><button class="inst-quick-btn" onclick="openInstitutionCommunity(${myInst.id})">🏫 ${escHtml(myInst.abbreviation || myInst.name)} Community</button></div>`;
-    } else {
-      html += `<div style="margin-bottom:12px"><button class="inst-quick-btn" onclick="navigate('institutions')">🏫 Find Your Institution</button></div>`;
-    }
+    const instHtml = myInst && myInst.id
+      ? `<div style="margin-bottom:12px"><button class="inst-quick-btn" onclick="openInstitutionCommunity(${myInst.id})">🏫 ${escHtml(myInst.abbreviation || myInst.name)} Community</button></div>`
+      : `<div style="margin-bottom:12px"><button class="inst-quick-btn" onclick="navigate('institutions')">🏫 Find Your Institution</button></div>`;
+
+    let html = `
+      <div class="feed-section">
+        <div class="section-row">
+          <span class="section-title">🔥 Campus Feed</span>
+          <button class="section-see-all" onclick="navigate('community')">See all →</button>
+        </div>
+        ${composerHtml}
+        ${instHtml}`;
+
     withAds.forEach(item => {
       if (item.type === 'ad') { html += renderAdBanner(item); return; }
       if (item.section === 'community') html += renderPostCard(item);
@@ -25,6 +55,8 @@ async function renderFeed() {
       else if (item.section === 'lostandfound') html += renderLFCard(item);
       else if (item.section === 'announcement') html += renderAnnCard(item);
     });
+
+    html += '</div>';
     mc.innerHTML = html;
     wireFeatureGrid(mc);
 
@@ -32,16 +64,20 @@ async function renderFeed() {
     mc.querySelectorAll('.card[data-id]').forEach(card => {
       card.style.cursor = 'pointer';
       card.addEventListener('click', e => {
-        // Don't trigger if clicking a button or link inside the card
         if (e.target.closest('button, a')) return;
         const id      = card.dataset.id;
         const section = card.dataset.section;
         openDetailModal(id, section);
       });
     });
+
+    // Keyboard accessibility for composer
+    mc.querySelectorAll('.post-composer').forEach(c => {
+      c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openCommunityForm(); });
+    });
+
   } catch(e) {
-    mc.innerHTML = `${renderFeatureGrid()}<div class="empty-state"><div class="empty-icon">&#128565;</div><p>Could not load feed.</p></div>`;
-    wireFeatureGrid(mc);
+    mc.innerHTML = `<div class="feed-section"><div class="empty-state"><div class="empty-icon">😵</div><p>Could not load feed.</p></div></div>`;
   }
 }
 
@@ -155,17 +191,28 @@ async function openDetailModal(id, section) {
 }
 
 function renderPostCard(p) {
+  const instHtml = p.institution_name ? `<span class="poster-meta">🏫 ${escHtml(p.institution_name)}</span>` : '';
+  const verifiedHtml = p.institution_id ? `<span class="verified-badge" title="Verified institution post" aria-label="Verified">✓</span>` : '';
   return `<div class="card" data-id="${p.id}" data-section="community">
     <div class="card-header">
       <div class="avatar">${escHtml(avatarLetter(p.poster_name))}</div>
-      <div class="poster-info"><div class="poster-name">${escHtml(p.poster_name)}</div><div class="post-time">${timeAgo(p.created_at)}</div></div>
+      <div class="poster-info">
+        <div class="poster-name">${escHtml(p.poster_name)}${verifiedHtml}</div>
+        <div class="post-time">${timeAgo(p.created_at)} ${instHtml}</div>
+      </div>
+      <button class="post-three-dot" onclick="event.stopPropagation();openReportModal('post',${p.id})" aria-label="More options" title="Report post">⋯</button>
     </div>
     <div class="card-title">${escHtml(p.title)}</div>
     <div class="card-body">${escHtml(p.body)}</div>
-    ${p.file_url && p.file_type === 'image' ? `<img src="${escHtml(p.file_url)}" style="width:100%;max-height:200px;object-fit:cover;border-radius:8px;margin-top:8px">` : ''}
-    ${p.file_url && p.file_type === 'file' ? `<a href="${escHtml(p.file_url)}" target="_blank" style="color:#6C3CE1;font-size:.85rem">&#128196; View Attachment</a>` : ''}
-    <div class="card-meta"><span class="badge">${escHtml(p.topic || 'General')}</span><span class="badge badge-accent">Community</span><span style="font-size:0.75rem;color:#9ca3af;margin-left:auto">Tap to read &amp; comment →</span></div>
-    <div style="margin-top:6px;text-align:right"><button class="report-btn" onclick="event.stopPropagation();openReportModal('post',${p.id})" style="background:none;border:none;color:#9ca3af;font-size:0.75rem;cursor:pointer;padding:2px 4px">🚩 Report</button></div>
+    ${p.file_url && p.file_type === 'image' ? `<img src="${escHtml(p.file_url)}" class="card-image" alt="">` : ''}
+    ${p.file_url && p.file_type === 'file' ? `<a href="${escHtml(p.file_url)}" target="_blank" style="color:var(--royal);font-size:.85rem">📎 View Attachment</a>` : ''}
+    <div class="card-meta"><span class="badge">${escHtml(p.topic || 'General')}</span><span class="badge badge-accent">Community</span></div>
+    <div class="post-action-bar">
+      <button class="post-action-btn" onclick="event.stopPropagation()">❤️ Like</button>
+      <button class="post-action-btn" onclick="event.stopPropagation()">💬 Comment</button>
+      <button class="post-action-btn" onclick="event.stopPropagation()">↗️ Share</button>
+      <button class="post-three-dot" style="margin-left:auto" onclick="event.stopPropagation();openReportModal('post',${p.id})" aria-label="Report" title="Report">⋯</button>
+    </div>
   </div>`;
 }
 
