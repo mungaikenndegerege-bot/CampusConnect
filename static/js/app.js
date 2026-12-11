@@ -632,7 +632,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (mp) mp.style.display = 'none';
     }
   });
-  });
 
   // Build hero + shortcuts
   renderHeroBanner();
