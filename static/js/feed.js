@@ -1,3 +1,22 @@
+// ── Web Share API (Improvement 4) ────────────────────────────────────
+function sharePost(title, text, url) {
+  const shareUrl = url || window.location.href;
+  if (navigator.share) {
+    navigator.share({ title: title || 'CampusConnect', text: text || '', url: shareUrl })
+      .catch(() => fallbackShare(shareUrl));
+  } else {
+    fallbackShare(shareUrl);
+  }
+}
+
+function fallbackShare(url) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(() => showToast('Link copied!', 'success'));
+  } else {
+    window.open('https://wa.me/?text=' + encodeURIComponent(url), '_blank');
+  }
+}
+
 async function renderFeed() {
   const mc = document.getElementById('main-content');
   mc.innerHTML = '<div class="spinner"></div>';
@@ -215,7 +234,7 @@ function renderPostCard(p) {
     <div class="post-action-bar">
       <button class="post-action-btn" onclick="event.stopPropagation()">👍 Like</button>
       <button class="post-action-btn" onclick="event.stopPropagation()">💬 Comment</button>
-      <button class="post-action-btn" onclick="event.stopPropagation()">↗ Share</button>
+      <button class="post-action-btn" onclick="event.stopPropagation();sharePost('${escHtml(p.title).replace(/'/g,"\\'")}','${escHtml((p.body||'').slice(0,100)).replace(/'/g,"\\'")}',window.location.href)">↗ Share</button>
     </div>
   </div>`;
 }

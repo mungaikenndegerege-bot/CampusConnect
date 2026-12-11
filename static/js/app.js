@@ -146,7 +146,8 @@ function navigate(section) {
     roommates: renderRoommates,
     learning: renderLearning,
     events: renderEvents,
-    opportunities: renderOpportunities
+    opportunities: renderOpportunities,
+    profile: () => { if (typeof showMyProfile === 'function') showMyProfile(); }
   };
   if (renders[section]) renders[section]();
 }
@@ -463,32 +464,129 @@ function updateNavBadges(count) {
   }
 }
 
+// ── Search dropdown helpers ───────────────────────────────────────────
+const _searchIconMap = {
+  community: '💬', marketplace: '🛒', lostandfound: '🔍',
+  announcement: '📰', institution: '🏫', event: '📅', opportunity: '💼'
+};
+
+async function showSearchDropdown(query, panelId) {
+  const panel = document.getElementById(panelId);
+  if (!panel) return;
+  if (!query || query.length < 2) {
+    panel.style.display = 'none';
+    return;
+  }
+  panel.style.display = 'block';
+  panel.innerHTML = '<div class="search-no-results">Searching…</div>';
+  try {
+    const data = await api('GET', '/api/search?q=' + encodeURIComponent(query));
+    const results = data.results || [];
+    if (!results.length) {
+      panel.innerHTML = '<div class="search-no-results">No results for "' + escHtml(query) + '"</div>';
+      return;
+    }
+    // Group by section
+    const groups = {};
+    results.forEach(r => {
+      const key = r.section || 'other';
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(r);
+    });
+    const labelMap = {
+      community: 'Community', marketplace: 'Marketplace', lostandfound: 'Lost & Found',
+      announcement: 'News', institution: 'Institutions', event: 'Events', opportunity: 'Opportunities'
+    };
+    let html = '';
+    Object.keys(groups).forEach(key => {
+      html += `<div class="search-result-group">
+        <div class="search-result-group-label">${escHtml(labelMap[key] || key)}</div>`;
+      groups[key].slice(0, 5).forEach((r, idx) => {
+        const icon = _searchIconMap[key] || '📄';
+        html += `<div class="search-result-item" data-panel="${escHtml(panelId)}" data-result-idx="${idx}" data-section="${escHtml(key)}" data-id="${escHtml(String(r.id || ''))}">
+          <span class="search-result-icon">${icon}</span>
+          <div style="min-width:0;flex:1">
+            <div class="search-result-title">${escHtml(r.title)}</div>
+            ${r.meta ? `<div class="search-result-meta">${escHtml(r.meta)}</div>` : ''}
+          </div>
+        </div>`;
+      });
+      html += '</div>';
+    });
+    panel.innerHTML = html;
+    panel.querySelectorAll('.search-result-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const section = item.dataset.section;
+        const id = item.dataset.id;
+        hideSearchDropdown(panelId);
+        // Clear both search inputs
+        const si = document.getElementById('platform-search-input');
+        const di = document.getElementById('desktop-search-input');
+        if (si) si.value = '';
+        if (di) di.value = '';
+        if (section === 'institution') {
+          if (typeof openInstitutionCommunity === 'function') openInstitutionCommunity(id);
+          else navigate('institutions');
+        } else {
+          openDetailModal(id, section);
+        }
+      });
+    });
+  } catch(e) {
+    panel.innerHTML = '<div class="search-no-results">Could not load results.</div>';
+  }
+}
+
+function hideSearchDropdown(panelId) {
+  const panel = document.getElementById(panelId);
+  if (panel) panel.style.display = 'none';
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   initializeThemeControl();
   showOpeningConfetti();
 
   try { state.ads = await api('GET', '/api/ads/active'); } catch(e) { state.ads = []; }
 
-  // Mobile search input
+  // Mobile search input — debounced dropdown + Enter fallback
   const searchInput = document.getElementById('platform-search-input');
   if (searchInput) {
+    let mobileSearchTimer = null;
+    searchInput.addEventListener('input', () => {
+      clearTimeout(mobileSearchTimer);
+      mobileSearchTimer = setTimeout(() => showSearchDropdown(searchInput.value.trim(), 'mobile-search-results'), 300);
+    });
     searchInput.addEventListener('keydown', event => {
       if (event.key === 'Enter') searchPlatform();
+      if (event.key === 'Escape') hideSearchDropdown('mobile-search-results');
     });
   }
 
-  // Desktop search input
+  // Desktop search input — debounced dropdown + Enter fallback
   const desktopSearchInput = document.getElementById('desktop-search-input');
   if (desktopSearchInput) {
+    let desktopSearchTimer = null;
+    desktopSearchInput.addEventListener('input', () => {
+      clearTimeout(desktopSearchTimer);
+      desktopSearchTimer = setTimeout(() => showSearchDropdown(desktopSearchInput.value.trim(), 'desktop-search-results'), 300);
+    });
     desktopSearchInput.addEventListener('keydown', event => {
       if (event.key === 'Enter') {
-        // Temporarily mirror value to platform-search-input for searchPlatform()
         const legacy = document.getElementById('platform-search-input');
         if (legacy) legacy.value = desktopSearchInput.value;
         searchPlatform();
       }
+      if (event.key === 'Escape') hideSearchDropdown('desktop-search-results');
     });
   }
+
+  // Close search dropdowns on click outside
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.search-wrap') && !e.target.closest('#mobile-search-bar')) {
+      hideSearchDropdown('desktop-search-results');
+      hideSearchDropdown('mobile-search-results');
+    }
+  });
 
   // Bottom nav buttons
   document.querySelectorAll('#bottom-nav button[data-section]').forEach(b =>
@@ -498,6 +596,42 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('modal-close').addEventListener('click', closeModal);
   document.getElementById('modal-overlay').addEventListener('click', e => {
     if (e.target.id === 'modal-overlay') closeModal();
+  });
+
+  // Bell notifications wiring
+  const bellBtn = document.getElementById('notif-bell-btn');
+  if (bellBtn) {
+    bellBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      const panel = document.getElementById('notif-panel');
+      if (!panel) return;
+      const isVisible = panel.style.display !== 'none';
+      panel.style.display = isVisible ? 'none' : 'block';
+      if (!isVisible && typeof loadNotifications === 'function') loadNotifications();
+    });
+  }
+  const mobileBellBtn = document.getElementById('mobile-notif-bell-btn');
+  if (mobileBellBtn) {
+    mobileBellBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      const panel = document.getElementById('mobile-notif-panel');
+      if (!panel) return;
+      const isVisible = panel.style.display !== 'none';
+      panel.style.display = isVisible ? 'none' : 'block';
+      if (!isVisible && typeof loadNotifications === 'function') loadNotifications();
+    });
+  }
+  // Close notif panel on click outside
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#notif-bell-btn') && !e.target.closest('#notif-panel')) {
+      const p = document.getElementById('notif-panel');
+      if (p) p.style.display = 'none';
+    }
+    if (!e.target.closest('#mobile-notif-bell-btn') && !e.target.closest('#mobile-notif-panel')) {
+      const mp = document.getElementById('mobile-notif-panel');
+      if (mp) mp.style.display = 'none';
+    }
+  });
   });
 
   // Build hero + shortcuts

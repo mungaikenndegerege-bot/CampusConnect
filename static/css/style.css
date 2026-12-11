@@ -1953,3 +1953,185 @@ select:focus-visible {
   color: #A9B8D0;
   line-height: 1.4;
 }
+
+/* ============================================================
+   SEARCH RESULTS DROPDOWN PANEL (Improvement 1)
+   ============================================================ */
+.search-wrap { position: relative; }
+
+.search-results-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0; right: 0;
+  background: #10264B;
+  border: 1px solid #1D3D6B;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(8,15,36,0.6);
+  z-index: 200;
+  max-height: 420px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.search-result-group { padding: 8px 0; border-bottom: 1px solid #1D3D6B; }
+.search-result-group:last-child { border-bottom: none; }
+.search-result-group-label { padding: 6px 16px 2px; font-size: 0.7rem; font-weight: 700; color: #087BFF; text-transform: uppercase; letter-spacing: 0.08em; }
+.search-result-item { display: flex; align-items: center; gap: 10px; padding: 10px 16px; cursor: pointer; transition: background 0.15s; }
+.search-result-item:hover { background: rgba(8,123,255,0.12); }
+.search-result-icon { font-size: 1.2rem; flex-shrink: 0; }
+.search-result-title { color: white; font-weight: 600; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.search-result-meta { color: #A9B8D0; font-size: 0.75rem; }
+.search-no-results { padding: 24px; text-align: center; color: #A9B8D0; font-size: 0.88rem; }
+
+/* ============================================================
+   NOTIFICATIONS PANEL (Improvement 2)
+   ============================================================ */
+#notif-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 320px;
+  max-height: 400px;
+  overflow-y: auto;
+  background: #10264B;
+  border: 1px solid #1D3D6B;
+  border-radius: 14px;
+  box-shadow: 0 8px 32px rgba(8,15,36,0.6);
+  z-index: 300;
+}
+.notif-panel-header { padding: 14px 16px 10px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1D3D6B; }
+.notif-panel-title { color: white; font-weight: 700; font-size: 0.95rem; }
+.notif-mark-all { color: #087BFF; font-size: 0.78rem; cursor: pointer; background: none; border: none; }
+.notif-item { padding: 12px 16px; border-bottom: 1px solid rgba(29,61,107,0.5); cursor: pointer; transition: background 0.15s; }
+.notif-item:hover { background: rgba(8,123,255,0.1); }
+.notif-item.unread { border-left: 3px solid #087BFF; }
+.notif-item-title { color: white; font-size: 0.85rem; font-weight: 600; margin-bottom: 2px; }
+.notif-item-body { color: #A9B8D0; font-size: 0.78rem; line-height: 1.4; }
+.notif-item-time { color: #A9B8D0; font-size: 0.72rem; margin-top: 4px; }
+.notif-empty { padding: 32px 16px; text-align: center; color: #A9B8D0; font-size: 0.85rem; }
+
+/* Mobile notif panel */
+#mobile-notif-panel {
+  position: fixed;
+  top: 110px;
+  right: 12px;
+  width: calc(100vw - 24px);
+  max-width: 340px;
+  max-height: 400px;
+  overflow-y: auto;
+  background: #10264B;
+  border: 1px solid #1D3D6B;
+  border-radius: 14px;
+  box-shadow: 0 8px 32px rgba(8,15,36,0.6);
+  z-index: 300;
+}
+
+/* ============================================================
+   PROFILE PAGE (Improvement 3)
+   ============================================================ */
+.profile-page { padding: 20px; max-width: 680px; }
+.profile-header { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 24px; padding: 20px; background: #10264B; border: 1px solid #1D3D6B; border-radius: 14px; flex-wrap: wrap; }
+.profile-avatar-large { width: 64px; height: 64px; border-radius: 50%; background: #087BFF; color: white; font-size: 1.6rem; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.profile-info { flex: 1; min-width: 0; }
+.profile-name { color: white; font-size: 1.2rem; font-weight: 800; margin-bottom: 4px; }
+.profile-email { color: #A9B8D0; font-size: 0.85rem; margin-bottom: 6px; }
+.profile-joined { color: #A9B8D0; font-size: 0.78rem; }
+.profile-inst-badge { display: inline-block; background: rgba(8,123,255,0.15); color: #087BFF; border: 1px solid #087BFF; border-radius: 999px; padding: 2px 10px; font-size: 0.75rem; font-weight: 600; margin-bottom: 6px; }
+.profile-tabs { display: flex; gap: 4px; margin-bottom: 16px; background: #10264B; border: 1px solid #1D3D6B; border-radius: 10px; padding: 4px; }
+.profile-tab { flex: 1; padding: 8px; border: none; border-radius: 8px; background: transparent; color: #A9B8D0; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: background 0.15s, color 0.15s; }
+.profile-tab.active { background: #087BFF; color: white; }
+.btn-outline { background: transparent; border: 1.5px solid #1D3D6B; color: #A9B8D0; border-radius: 8px; padding: 7px 14px; font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: border-color 0.15s, color 0.15s; }
+.btn-outline:hover { border-color: #087BFF; color: white; }
+.btn-sm { padding: 5px 12px; font-size: 0.78rem; }
+
+/* ============================================================
+   MOBILE BREATHING ROOM (Improvement 5)
+   ============================================================ */
+@media (max-width: 899px) {
+  /* More breathing room between sections */
+  #app-main { padding-bottom: 100px; }
+
+  /* Cards get more internal space */
+  .card, .post-card, .inst-card { padding: 16px; margin-bottom: 14px; }
+
+  /* Category cards stack with generous spacing */
+  .category-cards-wrap { gap: 14px; padding: 14px 14px 0; }
+  .category-card { padding: 16px; }
+
+  /* Hero banner less cramped */
+  .hero-banner { margin: 12px 14px 0; padding: 24px 20px; min-height: 150px; }
+  .hero-title { font-size: 1.5rem; line-height: 1.2; }
+  .hero-sub { font-size: 0.88rem; margin-top: 8px; }
+  .hero-actions { gap: 8px; margin-top: 16px; }
+  .hero-cta, .hero-cta-ghost, .hero-btn { padding: 9px 18px; font-size: 0.85rem; }
+
+  /* Feed section more spacious */
+  .feed-section { padding: 14px 14px 0; }
+  .section-title { font-size: 1rem; }
+
+  /* Post composer less cramped */
+  .post-composer { padding: 12px 14px; margin-bottom: 14px; }
+  .composer-input-fake { padding: 8px 12px; font-size: 0.85rem; }
+
+  /* Post cards breathe */
+  .post-card { padding: 14px; margin-bottom: 12px; }
+  .post-card .card-title { font-size: 0.95rem; }
+  .post-card .card-body { font-size: 0.88rem; line-height: 1.55; }
+
+  /* Bottom nav more spacious */
+  #bottom-nav { height: 62px; }
+  #bottom-nav button { font-size: 0.65rem; gap: 3px; }
+  .nav-icon { font-size: 1.2rem; }
+
+  /* Right column hidden on mobile (already is, make sure) */
+  #right-col { display: none !important; }
+
+  /* Search bar spacious */
+  #mobile-search-bar { padding: 10px 14px; }
+  #platform-search-input { padding: 10px 14px 10px 40px; font-size: 0.9rem; }
+
+  /* Institution cards breathe */
+  .inst-card { padding: 14px; margin-bottom: 10px; }
+  .inst-card-title h3 { font-size: 0.9rem; }
+
+  /* Shortcut items (if shown) */
+  .shortcut-item { padding: 12px 6px; }
+
+  /* Feature pills wrap nicely */
+  .category-features { gap: 8px; padding-top: 12px; margin-top: 12px; }
+  .feature-pill { padding: 8px 14px; font-size: 0.82rem; }
+
+  /* Right card sections hidden */
+  #right-events-card, #right-communities-card { display: none; }
+
+  /* Modals full-screen bottom sheet */
+  #modal-box { max-height: 88vh; padding: 18px 16px; }
+
+  /* Forms more spacious */
+  .form-group { margin-bottom: 14px; }
+  .form-group input, .form-group textarea, .form-group select { padding: 11px 14px; font-size: 0.92rem; }
+
+  /* Toasts above nav */
+  #toast-container { bottom: calc(72px + env(safe-area-inset-bottom)); }
+
+  /* AI widget above nav */
+  #ai-widget { bottom: calc(72px + env(safe-area-inset-bottom)); }
+  #ai-chat-panel { bottom: calc(132px + env(safe-area-inset-bottom)); width: calc(100vw - 28px); }
+
+  /* Typography scale down slightly */
+  body { font-size: 15px; }
+
+  /* Section headers more compact */
+  .section-row { margin-bottom: 10px; }
+
+  /* Tags/badges wrap */
+  .card-meta { gap: 6px; margin-top: 8px; }
+  .badge { font-size: 0.68rem; padding: 2px 8px; }
+}
+
+@media (max-width: 380px) {
+  .category-card { padding: 12px; }
+  .category-title { font-size: 0.9rem; }
+  .hero-title { font-size: 1.3rem; }
+  .hero-cta, .hero-cta-ghost { padding: 8px 14px; font-size: 0.8rem; }
+  .feature-pill { padding: 6px 10px; font-size: 0.78rem; }
+}

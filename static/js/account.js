@@ -40,13 +40,13 @@ function renderAccountBar() {
   if (account) {
     if (bar) {
       bar.innerHTML = `
-        <button class="account-bar-btn" onclick="showMyPosts()">My Posts</button>
+        <button class="account-bar-btn" onclick="navigate('profile')">👤 My Profile</button>
         <button class="account-bar-btn" onclick="showSavedItems()">🔖 Saved</button>
         <button class="account-bar-btn" onclick="signOut()">Sign Out</button>`;
     }
     if (topbarArea) {
       topbarArea.innerHTML = `
-        <button class="topbar-account-btn" onclick="showSavedItems()">🔖 Saved</button>
+        <button class="topbar-account-btn" onclick="navigate('profile')">👤 Profile</button>
         <button class="topbar-account-btn" onclick="signOut()">Sign Out</button>`;
     }
   } else {
@@ -192,6 +192,7 @@ async function submitLogin() {
     closeModal();
     renderAccountBar();
     showToast('Welcome back, ' + res.account.name + '!', 'success');
+    if (typeof loadNotifications === 'function') loadNotifications();
   } catch(e) {
     const msg = (e.data && e.data.error) ? e.data.error : 'Login failed';
     errEl.textContent = msg;
@@ -211,6 +212,7 @@ async function submitRegister() {
     closeModal();
     renderAccountBar();
     showToast('Account created! Welcome, ' + res.account.name + '!', 'success');
+    if (typeof loadNotifications === 'function') loadNotifications();
   } catch(e) {
     const msg = (e.data && e.data.error) ? e.data.error : 'Registration failed';
     errEl.textContent = msg;
@@ -384,6 +386,236 @@ async function submitReport(contentType, contentId) {
   }
 }
 
+// ── Notifications UI (Improvement 2) ──────────────────────────────────
+let _notifInterval = null;
+
+async function loadNotifications() {
+  const token = getAccountToken();
+  if (!token) {
+    document.getElementById('notif-panel').innerHTML = '<div class="notif-empty">Sign in to see notifications.</div>';
+    document.getElementById('mobile-notif-panel').innerHTML = '<div class="notif-empty">Sign in to see notifications.</div>';
+    return;
+  }
+  try {
+    const res = await fetch('/api/notifications', {
+      headers: { 'X-Account-Token': token, 'Content-Type': 'application/json' }
+    });
+    const data = await res.json().catch(() => ({ items: [] }));
+    const items = data.items || data.notifications || [];
+    const unread = items.filter(n => !n.read_at).length;
+    // Update badge
+    const desktopBadge = document.getElementById('desktop-notif-badge');
+    const mobileBadge = document.getElementById('mobile-notif-badge');
+    if (unread > 0) {
+      if (desktopBadge) { desktopBadge.style.display = 'block'; desktopBadge.textContent = unread > 9 ? '9+' : unread; }
+      if (mobileBadge) { mobileBadge.style.display = 'block'; mobileBadge.textContent = unread > 9 ? '9+' : unread; }
+    } else {
+      if (desktopBadge) desktopBadge.style.display = 'none';
+      if (mobileBadge) mobileBadge.style.display = 'none';
+    }
+    // Render panel
+    let html = `<div class="notif-panel-header">
+      <span class="notif-panel-title">Notifications</span>
+      <button class="notif-mark-all" onclick="markAllNotificationsRead()">Mark all read</button>
+    </div>`;
+    if (items.length === 0) {
+      html += '<div class="notif-empty">No notifications yet.</div>';
+    } else {
+      items.slice(0, 20).forEach(n => {
+        const unreadClass = n.read_at ? '' : ' unread';
+        html += `<div class="notif-item${unreadClass}" onclick="handleNotificationClick(${n.id})">
+          <div class="notif-item-title">${escHtml(n.title || 'Notification')}</div>
+          <div class="notif-item-body">${escHtml(n.body || '')}</div>
+          <div class="notif-item-time">${typeof timeAgo === 'function' ? timeAgo(n.created_at) : ''}</div>
+        </div>`;
+      });
+    }
+    document.getElementById('notif-panel').innerHTML = html;
+    document.getElementById('mobile-notif-panel').innerHTML = html;
+  } catch(e) {
+    document.getElementById('notif-panel').innerHTML = '<div class="notif-empty">Could not load notifications.</div>';
+    document.getElementById('mobile-notif-panel').innerHTML = '<div class="notif-empty">Could not load notifications.</div>';
+  }
+}
+
+async function handleNotificationClick(notifId) {
+  const token = getAccountToken();
+  if (!token) return;
+  try {
+    await fetch(`/api/notifications/${notifId}/read`, {
+      method: 'PUT',
+      headers: { 'X-Account-Token': token, 'Content-Type': 'application/json' }
+    });
+    loadNotifications(); // refresh
+  } catch(e) {}
+}
+
+async function markAllNotificationsRead() {
+  const token = getAccountToken();
+  if (!token) return;
+  try {
+    const res = await fetch('/api/notifications', { headers: { 'X-Account-Token': token } });
+    const data = await res.json().catch(() => ({ items: [] }));
+    const items = data.items || data.notifications || [];
+    for (const n of items) {
+      if (!n.read_at) {
+        await fetch(`/api/notifications/${n.id}/read`, {
+          method: 'PUT',
+          headers: { 'X-Account-Token': token, 'Content-Type': 'application/json' }
+        }).catch(() => {});
+      }
+    }
+    loadNotifications();
+  } catch(e) {}
+}
+
+// ── My Profile Page (Improvement 3) ───────────────────────────────────
+async function showMyProfile() {
+  const token = getAccountToken();
+  if (!token) {
+    showToast('Sign in to see your profile.', 'error');
+    openAccountModal();
+    return;
+  }
+  const mc = document.getElementById('main-content');
+  mc.innerHTML = '<div class="spinner" role="status" aria-label="Loading profile"></div>';
+  try {
+    const res = await fetch('/api/accounts/me', {
+      headers: { 'X-Account-Token': token, 'Content-Type': 'application/json' }
+    });
+    const account = await res.json().catch(() => null);
+    if (!account || !account.id) {
+      mc.innerHTML = '<div class="empty-state"><div class="empty-icon">❌</div><p>Could not load your profile.</p></div>';
+      return;
+    }
+    const initial = account.name ? account.name[0].toUpperCase() : '?';
+    const joinedDate = account.created_at ? new Date(account.created_at).toLocaleDateString() : 'Unknown';
+    const instBadge = account.institution_id ? `<span class="profile-inst-badge">🏫 ${escHtml(account.institution_name || 'Institution')}</span>` : '';
+    mc.innerHTML = `
+      <div class="profile-page">
+        <div class="profile-header">
+          <div class="profile-avatar-large">${initial}</div>
+          <div class="profile-info">
+            <h2 class="profile-name">${escHtml(account.name)}</h2>
+            <p class="profile-email">${escHtml(account.email)}</p>
+            ${instBadge}
+            <p class="profile-joined">Member since ${joinedDate}</p>
+          </div>
+          <button class="btn-outline btn-sm" onclick="openEditProfile()">Edit Profile</button>
+        </div>
+        <div class="profile-tabs">
+          <button class="profile-tab active" data-tab="saved" onclick="switchProfileTab('saved')">Saved</button>
+          <button class="profile-tab" data-tab="posts" onclick="switchProfileTab('posts')">My Posts</button>
+          <button class="profile-tab" data-tab="listings" onclick="switchProfileTab('listings')">Listings</button>
+        </div>
+        <div id="profile-tab-content"></div>
+      </div>`;
+    switchProfileTab('saved');
+  } catch(e) {
+    mc.innerHTML = '<div class="empty-state"><div class="empty-icon">❌</div><p>Could not load profile.</p></div>';
+  }
+}
+
+function switchProfileTab(tab) {
+  document.querySelectorAll('.profile-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  const content = document.getElementById('profile-tab-content');
+  if (!content) return;
+  if (tab === 'saved') {
+    loadProfileSaved(content);
+  } else if (tab === 'posts') {
+    loadProfilePosts(content);
+  } else if (tab === 'listings') {
+    loadProfileListings(content);
+  }
+}
+
+async function loadProfileSaved(container) {
+  const token = getAccountToken();
+  if (!token) { container.innerHTML = '<div class="empty-state"><p>Sign in to see saved items.</p></div>'; return; }
+  container.innerHTML = '<div class="spinner"></div>';
+  try {
+    const res = await fetch('/api/saves', { headers: { 'X-Account-Token': token } });
+    const data = await res.json().catch(() => ({ items: [] }));
+    const items = data.items || [];
+    if (!items.length) {
+      container.innerHTML = '<div class="empty-state"><div class="empty-icon">🔖</div><p>No saved items yet.</p></div>';
+      return;
+    }
+    let html = '';
+    items.forEach(item => {
+      html += `<div class="card" style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <span class="badge">${escHtml(item.item_type)}</span>
+            <span style="margin-left:8px;font-size:0.88rem;color:var(--text)">ID #${item.item_id}</span>
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-top:4px">${new Date(item.created_at).toLocaleDateString()}</div>
+          </div>
+          <button class="btn-outline btn-sm" onclick="unsaveItem('${escHtml(item.item_type)}', ${item.item_id}, this.closest('.card'))">Remove</button>
+        </div>
+      </div>`;
+    });
+    container.innerHTML = html;
+  } catch(e) {
+    container.innerHTML = '<div class="empty-state"><p>Could not load saved items.</p></div>';
+  }
+}
+
+async function loadProfilePosts(container) {
+  container.innerHTML = '<div class="spinner"></div>';
+  try {
+    const data = await (typeof api === 'function' ? api('GET', '/api/posts?page=1') : fetch('/api/posts?page=1').then(r => r.json()));
+    const posts = data.posts || data.items || [];
+    const account = getAccountData();
+    const myPosts = account ? posts.filter(p => p.poster_name === account.name) : [];
+    if (!myPosts.length) {
+      container.innerHTML = '<div class="empty-state"><div class="empty-icon">💬</div><p>You haven\'t posted yet.</p></div>';
+      return;
+    }
+    container.innerHTML = myPosts.map(p => {
+      if (typeof renderPostCard === 'function') return renderPostCard(p);
+      return `<div class="card"><div class="card-title">${escHtml(p.title)}</div><div class="card-body">${escHtml(p.body)}</div></div>`;
+    }).join('');
+  } catch(e) {
+    container.innerHTML = '<div class="empty-state"><p>Could not load posts.</p></div>';
+  }
+}
+
+async function loadProfileListings(container) {
+  container.innerHTML = '<div class="spinner"></div>';
+  try {
+    const data = await (typeof api === 'function' ? api('GET', '/api/marketplace') : fetch('/api/marketplace').then(r => r.json()));
+    const items = data.items || [];
+    const account = getAccountData();
+    const myListings = account ? items.filter(m => m.poster_name === account.name) : [];
+    if (!myListings.length) {
+      container.innerHTML = '<div class="empty-state"><div class="empty-icon">🛒</div><p>You haven\'t listed anything yet.</p></div>';
+      return;
+    }
+    container.innerHTML = myListings.map(m => {
+      if (typeof renderMarketItem === 'function') return renderMarketItem(m);
+      return `<div class="card"><div class="card-title">${escHtml(m.title)}</div><div class="card-body">${escHtml(m.description)}</div></div>`;
+    }).join('');
+  } catch(e) {
+    container.innerHTML = '<div class="empty-state"><p>Could not load listings.</p></div>';
+  }
+}
+
+function openEditProfile() {
+  showToast('Edit profile feature coming soon!', 'info');
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   renderAccountBar();
+  // Auto-load notifications on mount if logged in
+  const token = getAccountToken();
+  if (token && typeof loadNotifications === 'function') {
+    loadNotifications();
+    // Refresh every 60 seconds
+    if (!_notifInterval) {
+      _notifInterval = setInterval(() => {
+        if (getAccountToken()) loadNotifications();
+        else clearInterval(_notifInterval);
+      }, 60000);
+    }
+  }
 });

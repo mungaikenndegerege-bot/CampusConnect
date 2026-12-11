@@ -125,15 +125,19 @@
        DESKTOP TOP BAR (inside main column, hidden mobile)
        ═══════════════════════════════════════════════ -->
   <div id="desktop-topbar" aria-label="Top bar">
-    <div class="desktop-search-wrap">
+    <div class="desktop-search-wrap search-wrap">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       <input id="desktop-search-input" type="search" placeholder="Search anything on CampusConnect..." autocomplete="off" aria-label="Search CampusConnect">
+      <div id="desktop-search-results" class="search-results-panel" style="display:none"></div>
     </div>
     <div class="topbar-right">
-      <button class="topbar-notif-btn" aria-label="Notifications" title="Notifications">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-        <span class="topbar-notif-badge" id="desktop-notif-badge" style="display:none" aria-hidden="true"></span>
-      </button>
+      <div style="position:relative">
+        <button class="topbar-notif-btn" id="notif-bell-btn" aria-label="Notifications" title="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="topbar-notif-badge" id="desktop-notif-badge" style="display:none" aria-hidden="true"></span>
+        </button>
+        <div id="notif-panel" style="display:none"></div>
+      </div>
       <div class="topbar-avatar" id="desktop-avatar" aria-label="Profile" title="Profile">?</div>
       <div id="topbar-account-area"></div>
     </div>
@@ -151,10 +155,13 @@
       </div>
     </div>
     <div class="mobile-topbar-actions">
-      <button class="mobile-notif-btn" aria-label="Notifications">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-        <span class="mobile-notif-badge" id="mobile-notif-badge" style="display:none" aria-hidden="true"></span>
-      </button>
+      <div style="position:relative">
+        <button class="mobile-notif-btn" id="mobile-notif-bell-btn" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="mobile-notif-badge" id="mobile-notif-badge" style="display:none" aria-hidden="true"></span>
+        </button>
+        <div id="mobile-notif-panel" class="notif-panel" style="display:none"></div>
+      </div>
       <div class="mobile-avatar" id="mobile-avatar" aria-label="Profile">?</div>
     </div>
   </header>
@@ -163,7 +170,10 @@
   <div id="mobile-search-bar">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
     <label class="sr-only" for="platform-search-input">Search CampusConnect</label>
-    <input id="platform-search-input" type="search" placeholder="Search posts, marketplace, news…" autocomplete="off">
+    <div class="search-wrap" style="flex:1;position:relative">
+      <input id="platform-search-input" type="search" placeholder="Search posts, marketplace, news…" autocomplete="off" style="width:100%">
+      <div id="mobile-search-results" class="search-results-panel" style="display:none"></div>
+    </div>
   </div>
 
   <!-- Confetti overlay -->
@@ -259,7 +269,7 @@
       <span class="nav-icon" aria-hidden="true">🛒</span>
       <span>Market</span>
     </button>
-    <button data-section="feed" onclick="openAccountModal()">
+    <button data-section="feed" onclick="(getAccountToken && getAccountToken()) ? navigate('profile') : openAccountModal()">
       <span class="nav-icon" aria-hidden="true">👤</span>
       <span>Profile</span>
     </button>
