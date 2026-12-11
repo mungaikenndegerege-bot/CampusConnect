@@ -27,7 +27,12 @@ async function renderFeed() {
           </div>
           ${composerHtml}
           ${renderFeatureGrid()}
-          <div class="empty-state"><div class="empty-icon">🏘</div><p>No posts yet. Be the first!</p></div>
+          <div class="feed-empty">
+  <div class="feed-empty-icon">💬</div>
+  <h3>No posts yet</h3>
+  <p>Be the first to share something with the campus community.</p>
+  <button class="btn-primary" style="padding:10px 24px;border-radius:999px;border:none;cursor:pointer" onclick="openPostForm('community')">Create a Post</button>
+</div>
         </div>`;
       wireFeatureGrid(mc);
       return;

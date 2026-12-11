@@ -261,8 +261,8 @@ function renderHeroBanner() {
     <div class="hero-banner" role="banner">
       <div class="hero-content">
         ${instName}
-        <h1 class="hero-title">Your campus.<br><span class="hero-accent">Your world.</span></h1>
-        <p class="hero-sub">Discover people, opportunities, communities and everything happening around campus.</p>
+        <h1 class="hero-title">Connect. <span class="hero-accent">Learn. Grow.</span></h1>
+        <p class="hero-sub">Your campus community, marketplace and AI study assistant in one place.</p>
         <div class="hero-actions">
           <button class="btn-primary hero-cta" onclick="navigate('community')">Join the community</button>
           <button class="btn-outline hero-cta-ghost" onclick="navigate('institutions')">Find your campus</button>
@@ -278,28 +278,101 @@ function renderHeroBanner() {
     </div>`;
 }
 
-// ── Shortcut grid HTML ────────────────────────────────────────────────
+// ── Category cards (replaces shortcut grid) ───────────────────────────
 function renderShortcuts() {
   const wrap = document.getElementById('shortcuts-wrap');
   if (!wrap) return;
-  const items = [
-    { section: 'community',    icon: '👥', label: 'Community',    sub: 'Discussions',        cls: 'sc-community' },
-    { section: 'marketplace',  icon: '🛒', label: 'Marketplace',  sub: 'Buy & Sell',         cls: 'sc-marketplace' },
-    { section: 'lostandfound', icon: '🔍', label: 'Lost & Found', sub: 'Find items',         cls: 'sc-lostandfound' },
-    { section: 'announcements',icon: '📰', label: 'News',         sub: 'Stay updated',       cls: 'sc-news' },
-    { section: 'events',       icon: '📅', label: 'Events',       sub: 'Upcoming events',    cls: 'sc-news' },
-    { section: 'roommates',    icon: '🏠', label: 'Roommates',    sub: 'Find a roommate',    cls: 'sc-roommates' },
-    { section: 'institutions', icon: '🏫', label: 'Institutions', sub: 'Explore colleges',   cls: 'sc-institutions' },
-    { section: 'messages',     icon: '💬', label: 'Messages',     sub: 'Chat easily',        cls: 'sc-messages' },
+  const categories = [
+    {
+      id: 'campus-community',
+      icon: '\ud83c\udfdb\ufe0f',
+      title: 'Campus Community',
+      desc: 'Connect with students, join discussions, discover events and share opinions.',
+      color: '#087BFF',
+      bg: 'rgba(8,123,255,0.15)',
+      features: [
+        { icon: '\ud83c\udfad', label: 'Events', section: 'events' },
+        { icon: '\ud83d\udcac', label: 'Community', section: 'community' },
+        { icon: '\ud83c\udfeb', label: 'Institutions', section: 'institutions' },
+        { icon: '\ud83d\udcf0', label: 'News', section: 'announcements' },
+      ]
+    },
+    {
+      id: 'campus-marketplace',
+      icon: '\ud83d\uded2',
+      title: 'Campus Marketplace',
+      desc: 'Buy, sell, find accommodation, discover opportunities and report lost items.',
+      color: '#20BFFF',
+      bg: 'rgba(32,191,255,0.12)',
+      features: [
+        { icon: '\ud83d\udecd\ufe0f', label: 'Marketplace', section: 'marketplace' },
+        { icon: '\ud83d\udd0d', label: 'Lost & Found', section: 'lostandfound' },
+        { icon: '\ud83c\udfe0', label: 'Roommates', section: 'roommates' },
+        { icon: '\ud83d\udcbc', label: 'Opportunities', section: 'opportunities' },
+      ]
+    },
+    {
+      id: 'learning-ai',
+      icon: '\ud83e\udd16',
+      title: 'Learning & AI',
+      desc: 'Study smarter with AI assistance, access learning resources and messages.',
+      color: '#A855F7',
+      bg: 'rgba(168,85,247,0.12)',
+      features: [
+        { icon: '\ud83e\udd16', label: 'Ask AI', ai: true },
+        { icon: '\ud83d\udcda', label: 'Learn', section: 'learning' },
+        { icon: '\ud83d\udcac', label: 'Messages', section: 'messages' },
+        { icon: '\ud83c\udfaf', label: 'More', section: 'feed' },
+      ]
+    }
   ];
-  const tiles = items.map(it => `
-    <button class="shortcut-item" onclick="navigate('${it.section}')" aria-label="${it.label}">
-      <div class="shortcut-icon ${it.cls}" aria-hidden="true">${it.icon}</div>
-      <span class="shortcut-label">${it.label}</span>
-      <span class="shortcut-sub">${it.sub}</span>
-    </button>`).join('');
-  wrap.innerHTML = `<div class="shortcuts-card"><div class="shortcuts-grid">${tiles}</div></div>`;
+
+  const cards = categories.map(cat => {
+    const pills = cat.features.map(f => {
+      const action = f.ai
+        ? `onclick="document.getElementById('ai-toggle-btn')?.click()"`
+        : `onclick="navigate('${f.section}')"` ;
+      return `<button class="feature-pill" ${action}>${f.icon} ${f.label}</button>`;
+    }).join('');
+    return `
+      <div class="category-card" data-cat-id="${cat.id}" onclick="toggleCategory(this)">
+        <div class="category-card-header">
+          <div class="category-icon" style="background:${cat.bg};color:${cat.color}">${cat.icon}</div>
+          <div style="flex:1;min-width:0">
+            <div class="category-title">${cat.title}</div>
+            <div class="category-desc">${cat.desc}</div>
+          </div>
+          <div class="category-arrow">›</div>
+        </div>
+        <div class="category-features" style="display:none">${pills}</div>
+      </div>`;
+  }).join('');
+
+  wrap.innerHTML = `<div class="category-cards-wrap">${cards}</div>`;
 }
+
+function toggleCategory(card) {
+  // Don't close when clicking a feature pill
+  const isOpen = card.classList.contains('open');
+  // Close all first
+  document.querySelectorAll('.category-card').forEach(c => {
+    c.classList.remove('open');
+    const f = c.querySelector('.category-features');
+    if (f) f.style.display = 'none';
+  });
+  if (!isOpen) {
+    card.classList.add('open');
+    const features = card.querySelector('.category-features');
+    if (features) features.style.display = 'flex';
+  }
+}
+
+// Prevent pill clicks from toggling parent card
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('feature-pill')) {
+    e.stopPropagation();
+  }
+});
 
 // ── Right column loaders ──────────────────────────────────────────────
 async function loadRightColumn() {

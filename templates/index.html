@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/css/style.css?v=contrast-fix-1">
+  <link rel="stylesheet" href="/static/css/style.css?v=dark-navy-1">
   <link rel="manifest" href="/static/manifest.json">
   <meta name="theme-color" content="#172554">
   <!-- App icons for all platforms -->
@@ -313,38 +313,43 @@
      FOOTER
      ═══════════════════════════════════════════════ -->
 <footer id="app-footer">
-  <div class="footer-columns">
-    <div class="footer-col">
-      <h3>CampusConnect</h3>
+  <div class="footer-inner">
+    <div class="footer-brand-col">
+      <div class="footer-logo">
+        <img src="/static/icons/icon-192.png" alt="CampusConnect" style="width:36px;height:36px;border-radius:8px">
+        <span class="footer-brand-name">CampusConnect</span>
+      </div>
       <p class="footer-tagline">Kila Kitu Made Easy.</p>
-      <p class="footer-contact">📞 <a href="tel:0723432205">0723432205</a></p>
-      <p class="footer-contact">💬 <a href="https://wa.me/254723432205" target="_blank" rel="noopener">WhatsApp</a></p>
-      <p class="footer-dev">Developed by <strong>Ken Mungai</strong></p>
+      <p class="footer-desc">Kenya's digital campus ecosystem connecting students across universities, polytechnics and colleges.</p>
+      <div class="footer-contact-row" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px">
+        <a href="tel:0723432205" class="footer-link">📞 0723 432 205</a>
+        <a href="https://wa.me/254723432205" target="_blank" rel="noopener" class="footer-link">💬 WhatsApp</a>
+      </div>
     </div>
-    <div class="footer-col">
-      <h4>Navigation</h4>
-      <button onclick="navigate('feed')" class="footer-nav-btn">Feed</button>
-      <button onclick="navigate('community')" class="footer-nav-btn">Community</button>
-      <button onclick="navigate('marketplace')" class="footer-nav-btn">Marketplace</button>
-      <button onclick="navigate('institutions')" class="footer-nav-btn">Institutions</button>
-      <button onclick="navigate('events')" class="footer-nav-btn">Events</button>
-      <button onclick="navigate('opportunities')" class="footer-nav-btn">Opportunities</button>
+    <div class="footer-links-col">
+      <h4>Navigate</h4>
+      <button onclick="navigate('feed')" class="footer-link">Home</button>
+      <button onclick="navigate('community')" class="footer-link">Community</button>
+      <button onclick="navigate('marketplace')" class="footer-link">Marketplace</button>
+      <button onclick="navigate('events')" class="footer-link">Events</button>
+      <button onclick="navigate('institutions')" class="footer-link">Institutions</button>
     </div>
-    <div class="footer-col">
+    <div class="footer-links-col">
       <h4>Information</h4>
-      <button onclick="openInfoModal('about')" class="footer-link-btn">About</button>
-      <button onclick="openInfoModal('privacy')" class="footer-link-btn">Privacy Policy</button>
-      <button onclick="openInfoModal('terms')" class="footer-link-btn">Terms of Service</button>
-      <button onclick="openInfoModal('faq')" class="footer-link-btn">FAQ</button>
-      <button onclick="openInfoModal('contact')" class="footer-link-btn">Contact Us</button>
+      <button onclick="openInfoModal('about')" class="footer-link">About Us</button>
+      <button onclick="openInfoModal('privacy')" class="footer-link">Privacy Policy</button>
+      <button onclick="openInfoModal('terms')" class="footer-link">Terms of Service</button>
+      <button onclick="openInfoModal('faq')" class="footer-link">FAQ</button>
+      <button onclick="openInfoModal('contact')" class="footer-link">Contact Us</button>
     </div>
-    <div class="footer-col">
-      <h4>Connect</h4>
-      <p style="font-size:0.82rem;color:rgba(255,255,255,0.4)">Follow us on social media — coming soon.</p>
+    <div class="footer-links-col">
+      <h4>Developer</h4>
+      <p class="footer-dev">Built by <strong>Ken Mungai</strong></p>
+      <a href="/advertiser" class="footer-link">Advertise with Us</a>
     </div>
   </div>
   <div class="footer-bottom">
-    <p>&copy; 2026 CampusConnect. All rights reserved.</p>
+    <p>&copy; 2026 CampusConnect. All rights reserved. Kila Kitu Made Easy.</p>
   </div>
 </footer>
 
