@@ -2054,3 +2054,187 @@ textarea.form-input { height: auto; }
 .detail-modal { padding: 4px 0; }
 .detail-modal h3 { font-size: 1.1rem; font-weight: 700; color: var(--text); }
 .detail-modal h4 { font-size: 0.95rem; font-weight: 700; color: var(--text); }
+
+/* =====================================================================
+   CONTRAST FIXES — ensure readable text everywhere
+   ===================================================================== */
+
+/* Page background and base text must always contrast */
+body { background: var(--bg); color: var(--text); }
+
+/* Cards always dark text on white — never white on white */
+.card, .post-card, .inst-card, .right-card,
+.shortcuts-card, .shortcut-item, .feature-tile,
+.admin-item, .admin-form, .search-result,
+.roommate-card, .resource-card, .event-item {
+  background: var(--white) !important;
+  color: var(--text) !important;
+}
+
+/* Muted text — ensure minimum contrast (#64748B on white = 4.6:1 — passes AA) */
+.card-body, .post-body, .comment-body,
+.feature-tile-description, .shortcut-sub,
+.card-meta, .contact-row, .poster-info .post-time,
+.text-muted, .text-secondary {
+  color: var(--text-muted) !important;
+}
+
+/* Section titles, card titles — always full navy */
+.section-title, .card-title, .feature-tile-title,
+.poster-name, .shortcut-label, .inst-card-title h3,
+.right-card-title, .event-title, .room-title {
+  color: var(--text) !important;
+}
+
+/* Welcome panel — was white on gradient, fix to ensure white text shows */
+.welcome-panel {
+  background: linear-gradient(120deg, var(--navy) 0%, #1769E8 100%) !important;
+  color: white !important;
+}
+.welcome-copy h2, .welcome-copy p, .welcome-eyebrow {
+  color: white !important;
+}
+.welcome-copy h2 span { color: #93C5FD !important; }
+
+/* Hero — always white text on dark gradient */
+.hero-banner { color: white !important; }
+.hero-title, .hero-stat-num { color: white !important; }
+.hero-sub { color: rgba(255,255,255,0.88) !important; }
+.hero-accent, .hero-title .accent { color: #93C5FD !important; }
+.hero-inst-badge { color: white !important; }
+
+/* Feature tiles — dark text on white/light bg */
+.feature-tile {
+  background: var(--white) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+}
+.feature-tile-title { color: var(--text) !important; font-weight: 700 !important; }
+.feature-tile-description { color: var(--text-muted) !important; }
+
+/* Badges — always readable */
+.badge { color: var(--blue) !important; background: var(--blue-light) !important; }
+.badge-green { color: #166534 !important; background: #DCFCE7 !important; }
+.badge-red { color: #991B1B !important; background: #FEE2E2 !important; }
+.badge-accent { color: #92400E !important; background: #FEF3C7 !important; }
+.pinned-badge { color: white !important; background: var(--blue) !important; }
+
+/* Announcement cards — blue left border, light bg, dark text */
+.announcement-card {
+  background: var(--blue-light) !important;
+  border-left: 4px solid var(--blue) !important;
+  color: var(--text) !important;
+}
+.announcement-card .card-title { color: var(--navy) !important; }
+.announcement-card .card-body { color: #1E3A5F !important; }
+
+/* Institution cards */
+.inst-category { color: var(--blue) !important; background: var(--blue-light) !important; }
+.inst-abbr-badge { color: white !important; background: var(--blue) !important; }
+.inst-card-meta { color: var(--text-muted) !important; }
+
+/* Post action buttons */
+.post-action-btn, .toggle-comments, .section-see-all {
+  color: var(--blue) !important;
+}
+
+/* Shortcut icons — coloured circles, not too faint */
+.sc-community    { background: #DBEAFE !important; }
+.sc-marketplace  { background: #CCFBF1 !important; }
+.sc-lostandfound { background: #FEF3C7 !important; }
+.sc-news         { background: #FEE2E2 !important; }
+.sc-roommates    { background: #E0E7FF !important; }
+.sc-learn        { background: #DCFCE7 !important; }
+.sc-institutions { background: #EDE9FE !important; }
+.sc-messages     { background: #F3E8FF !important; }
+.sc-events       { background: #FFF7ED !important; }
+
+/* Forms — dark text in inputs */
+.form-group input, .form-group textarea,
+.form-group select, .form-input,
+#desktop-search-input, #platform-search-input,
+#ai-input, .add-comment-form input,
+.add-comment-form textarea {
+  color: var(--text) !important;
+  background: var(--white) !important;
+}
+.form-group input::placeholder,
+.form-group textarea::placeholder,
+.form-input::placeholder,
+#desktop-search-input::placeholder,
+#platform-search-input::placeholder,
+#ai-input::placeholder {
+  color: var(--text-muted) !important;
+  opacity: 1 !important;
+}
+
+/* Modal — dark text */
+#modal-box {
+  background: var(--white) !important;
+  color: var(--text) !important;
+}
+.form-title, .modal h2, .modal h3 {
+  color: var(--navy) !important;
+}
+
+/* Sidebar — always white text on navy */
+#sidebar, .sidebar-brand, .sidebar-nav,
+.sidebar-nav-item, .sidebar-bottom,
+.sidebar-bottom-link, .sidebar-tagline {
+  color: white !important;
+}
+#sidebar { background: var(--navy) !important; }
+.sidebar-tagline { color: #93C5FD !important; }
+.sidebar-nav-item { color: rgba(255,255,255,0.85) !important; }
+.sidebar-nav-item.active { color: white !important; background: var(--blue) !important; }
+.sidebar-nav-item:hover { color: white !important; background: rgba(255,255,255,0.1) !important; }
+
+/* Right column — white bg, dark text */
+#right-col { background: var(--white) !important; }
+.right-card { background: var(--white) !important; color: var(--text) !important; }
+.right-card-title { color: var(--navy) !important; font-weight: 700 !important; }
+
+/* Top bar — dark text on white */
+#desktop-topbar { background: var(--white) !important; }
+
+/* Mobile top bar — white text on navy */
+#top-bar { background: var(--navy) !important; }
+.mobile-brand-name { color: white !important; }
+.mobile-brand-tagline { color: #93C5FD !important; }
+.mobile-notif-btn svg, .mobile-avatar { color: white !important; }
+
+/* Bottom nav — dark text on white */
+#bottom-nav { background: var(--white) !important; }
+#bottom-nav button { color: var(--text-muted) !important; }
+#bottom-nav button.active { color: var(--blue) !important; }
+#bottom-nav .bottom-nav-create-btn { color: white !important; background: var(--blue) !important; }
+
+/* Advertise strip */
+.advertise-strip { color: var(--text-muted) !important; }
+.advertise-strip a { color: var(--blue) !important; }
+.advertise-strip strong { color: var(--navy) !important; }
+
+/* Toast */
+.toast { color: white !important; background: var(--navy) !important; }
+.toast.success { background: #15803D !important; }
+.toast.error { background: #B91C1C !important; }
+
+/* Load more button */
+.load-more-btn {
+  color: var(--blue) !important;
+  border-color: var(--blue) !important;
+  background: var(--white) !important;
+}
+
+/* Empty state */
+.empty-state { color: var(--text-muted) !important; }
+.empty-state .empty-icon { opacity: 0.6; }
+
+/* Footer */
+#app-footer { background: var(--navy) !important; color: rgba(255,255,255,0.7) !important; }
+.footer-columns h3, .footer-columns h4 { color: white !important; }
+.footer-nav-btn, .footer-link-btn { color: rgba(255,255,255,0.7) !important; }
+.footer-nav-btn:hover, .footer-link-btn:hover { color: white !important; }
+.footer-contact a { color: #93C5FD !important; }
+.footer-dev strong { color: #93C5FD !important; }
+.footer-bottom { color: rgba(255,255,255,0.4) !important; border-color: rgba(255,255,255,0.1) !important; }
