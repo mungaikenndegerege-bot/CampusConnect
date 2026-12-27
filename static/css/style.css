@@ -2302,3 +2302,51 @@ select:focus-visible {
   .hero-cta, .hero-cta-ghost { width: 100%; text-align: center; }
   #bottom-nav button { font-size: 0.55rem !important; }
 }
+
+/* ── ICON GRID ─────────────────────────────────────────────────────── */
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  padding: 14px;
+  background: #10264B;
+  border: 1px solid #1D3D6B;
+  border-radius: 14px;
+}
+.icon-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 6px;
+  background: rgba(8,123,255,0.08);
+  border: 1px solid #1D3D6B;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  color: white;
+  text-align: center;
+}
+.icon-tile:hover, .icon-tile:active {
+  background: rgba(8,123,255,0.25);
+  border-color: #087BFF;
+}
+.icon-tile-emoji {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.icon-tile-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #A9B8D0;
+  line-height: 1.2;
+}
+#shortcuts-wrap {
+  padding: 12px 14px 0;
+}
+@media (max-width: 480px) {
+  .icon-tile-emoji { font-size: 1.4rem; }
+  .icon-tile-label { font-size: 0.62rem; }
+  .icon-tile { padding: 10px 4px; }
+  .icon-grid { gap: 8px; padding: 12px; }
+}
