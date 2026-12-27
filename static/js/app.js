@@ -257,51 +257,42 @@ function renderHeroBanner() {
   const wrap = document.getElementById('hero-banner-wrap');
   if (!wrap) return;
   const inst = (() => { try { return JSON.parse(localStorage.getItem('cc_my_institution') || '{}'); } catch(e) { return {}; } })();
-  const instName = inst.name ? `<span class="hero-inst-badge">🏫 ${escHtml(inst.name)}</span>` : '';
+  const instBadge = inst.name ? `<span class="hero-inst-badge">🏫 ${escHtml(inst.abbreviation || inst.name)}</span>` : '';
   wrap.innerHTML = `
-    <div class="hero-banner" role="banner">
+    <div class="hero-banner">
       <div class="hero-content">
-        ${instName}
-        <h1 class="hero-title">Connect. <span class="hero-accent">Learn. Grow.</span></h1>
-        <p class="hero-sub">Your campus community, marketplace and AI study assistant in one place.</p>
+        ${instBadge}
+        <h1 class="hero-title">Your campus.<br><span class="hero-accent">Your world.</span></h1>
         <div class="hero-actions">
-          <button class="btn-primary hero-cta" onclick="navigate('community')">Join the community</button>
-          <button class="btn-outline hero-cta-ghost" onclick="navigate('institutions')">Find your campus</button>
-        </div>
-      </div>
-      <div class="hero-visual" aria-hidden="true">
-        <div class="hero-stats">
-          <div class="hero-stat"><span class="hero-stat-num">231</span><span class="hero-stat-label">Institutions</span></div>
-          <div class="hero-stat"><span class="hero-stat-num">∞</span><span class="hero-stat-label">Students</span></div>
-          <div class="hero-stat"><span class="hero-stat-num">🇰🇪</span><span class="hero-stat-label">Kenya</span></div>
+          <button class="hero-cta" onclick="navigate('community')">Get started</button>
         </div>
       </div>
     </div>`;
 }
 
-// ── Icon grid (replaces category cards) ──────────────────────────────
+// ── Icon grid (icons only, minimal labels) ───────────────────────────
 function renderShortcuts() {
   const wrap = document.getElementById('shortcuts-wrap');
   if (!wrap) return;
   const items = [
-    { icon: '💬', label: 'Community',   section: 'community' },
-    { icon: '🛒', label: 'Marketplace', section: 'marketplace' },
-    { icon: '🔍', label: 'Lost & Found',section: 'lostandfound' },
-    { icon: '📰', label: 'News',        section: 'announcements' },
-    { icon: '🎭', label: 'Events',      section: 'events' },
-    { icon: '📚', label: 'Learn',       section: 'learning' },
-    { icon: '🏫', label: 'Institutions',section: 'institutions' },
-    { icon: '💼', label: 'Opportunities',section: 'opportunities' },
-    { icon: '🏠', label: 'Roommates',   section: 'roommates' },
-    { icon: '💬', label: 'Messages',    section: 'messages' },
-    { icon: '🤖', label: 'Ask AI',      action: 'ai' },
-    { icon: '📢', label: 'Announcements',section: 'announcements' },
+    { icon: '💬', label: 'Community',    section: 'community' },
+    { icon: '🛒', label: 'Market',       section: 'marketplace' },
+    { icon: '🔍', label: 'Lost & Found', section: 'lostandfound' },
+    { icon: '📰', label: 'News',         section: 'announcements' },
+    { icon: '🎭', label: 'Events',       section: 'events' },
+    { icon: '📚', label: 'Learn',        section: 'learning' },
+    { icon: '🏫', label: 'Campuses',     section: 'institutions' },
+    { icon: '💼', label: 'Jobs',         section: 'opportunities' },
+    { icon: '🏠', label: 'Rooms',        section: 'roommates' },
+    { icon: '✉️',  label: 'Messages',    section: 'messages' },
+    { icon: '🤖', label: 'AI',           action: 'ai' },
+    { icon: '📢', label: 'Notices',      section: 'announcements' },
   ];
   const tiles = items.map(it => {
     const click = it.action === 'ai'
       ? `document.getElementById('ai-toggle-btn')?.click()`
       : `navigate('${it.section}')`;
-    return `<button class="icon-tile" onclick="${click}">
+    return `<button class="icon-tile" onclick="${click}" title="${it.label}">
       <span class="icon-tile-emoji">${it.icon}</span>
       <span class="icon-tile-label">${it.label}</span>
     </button>`;

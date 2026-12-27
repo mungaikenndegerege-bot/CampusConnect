@@ -2332,14 +2332,15 @@ select:focus-visible {
   border-color: #087BFF;
 }
 .icon-tile-emoji {
-  font-size: 1.6rem;
+  font-size: 1.8rem;
   line-height: 1;
 }
 .icon-tile-label {
-  font-size: 0.68rem;
+  font-size: 0.62rem;
   font-weight: 600;
   color: #A9B8D0;
   line-height: 1.2;
+  text-align: center;
 }
 #shortcuts-wrap {
   padding: 12px 14px 0;
