@@ -300,6 +300,9 @@ function renderHomeDashboard() {
       <div class="home-btn-grid">${btns}</div>
     </div>`;
 }
+
+// ── Hero banner HTML ──────────────────────────────────────────────────
+function renderHeroBanner() {
   const wrap = document.getElementById('hero-banner-wrap');
   if (!wrap) return;
   const inst = (() => { try { return JSON.parse(localStorage.getItem('cc_my_institution') || '{}'); } catch(e) { return {}; } })();
