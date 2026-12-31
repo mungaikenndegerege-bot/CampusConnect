@@ -135,7 +135,7 @@ function navigate(section) {
   if (shortcutsWrap) shortcutsWrap.style.display = section === 'feed' ? '' : 'none';
 
   const renders = {
-    feed: renderFeed,
+    feed: renderHomeDashboard,
     community: renderCommunity,
     marketplace: renderMarketplace,
     lostandfound: renderLostFound,
@@ -252,8 +252,54 @@ function showOpeningConfetti() {
   }
 }
 
-// ── Hero banner HTML ──────────────────────────────────────────────────
-function renderHeroBanner() {
+// ── Homepage: logo + buttons only ────────────────────────────────────
+function renderHomeDashboard() {
+  const mc = document.getElementById('main-content');
+  if (!mc) return;
+
+  // Also hide hero and shortcuts wraps on this view
+  const hw = document.getElementById('hero-banner-wrap');
+  const sw = document.getElementById('shortcuts-wrap');
+  if (hw) hw.style.display = 'none';
+  if (sw) sw.style.display = 'none';
+
+  const buttons = [
+    { icon: '💬', label: 'Community',    section: 'community' },
+    { icon: '🛒', label: 'Marketplace',  section: 'marketplace' },
+    { icon: '🔍', label: 'Lost & Found', section: 'lostandfound' },
+    { icon: '📰', label: 'News',         section: 'announcements' },
+    { icon: '🎭', label: 'Events',       section: 'events' },
+    { icon: '📚', label: 'Learn',        section: 'learning' },
+    { icon: '🏫', label: 'Institutions', section: 'institutions' },
+    { icon: '💼', label: 'Jobs',         section: 'opportunities' },
+    { icon: '🏠', label: 'Rooms',        section: 'roommates' },
+    { icon: '✉️',  label: 'Messages',    section: 'messages' },
+    { icon: '🤖', label: 'Ask AI',       action: 'ai' },
+    { icon: '📢', label: 'Notices',      section: 'announcements' },
+  ];
+
+  const btns = buttons.map(b => {
+    const click = b.action === 'ai'
+      ? `document.getElementById('ai-toggle-btn')?.click()`
+      : `navigate('${b.section}')`;
+    return `<button class="home-btn" onclick="${click}">
+      <span class="home-btn-icon">${b.icon}</span>
+      <span class="home-btn-label">${b.label}</span>
+    </button>`;
+  }).join('');
+
+  mc.innerHTML = `
+    <div class="home-screen">
+      <div class="home-logo-wrap">
+        <img src="/static/icons/icon-192.png" alt="CampusConnect" class="home-logo-img">
+        <div>
+          <div class="home-brand">CampusConnect</div>
+          <div class="home-tagline">Kila Kitu Made Easy</div>
+        </div>
+      </div>
+      <div class="home-btn-grid">${btns}</div>
+    </div>`;
+}
   const wrap = document.getElementById('hero-banner-wrap');
   if (!wrap) return;
   const inst = (() => { try { return JSON.parse(localStorage.getItem('cc_my_institution') || '{}'); } catch(e) { return {}; } })();
