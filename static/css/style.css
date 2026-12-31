@@ -55,55 +55,36 @@ select:focus-visible {
 }
 
 /* =====================================================================
-   DESKTOP THREE-COLUMN LAYOUT (≥900px)
+   LAYOUT — single-column mobile-first at all screen sizes
+   Desktop intentionally uses the same layout as mobile.
    ===================================================================== */
-@media (min-width: 900px) {
+#main-content { padding-bottom: 100px; }
+
+/* On wide screens: centre and cap the shell like a phone in a browser */
+@media (min-width: 540px) {
+  body { background: #05091a; }
   #app-shell {
-    display: grid;
-    grid-template-columns: 220px 1fr 300px;
-    grid-template-rows: auto 1fr;
+    max-width: 480px;
+    margin: 0 auto;
     min-height: 100vh;
+    box-shadow: 0 0 60px rgba(0,0,0,0.6);
+    position: relative;
   }
-
-  #sidebar { display: flex !important; grid-column: 1; grid-row: 1 / 3; }
-  #top-bar { display: none !important; }
-  #mobile-search-bar { display: none !important; }
-
-  #desktop-topbar {
-    display: flex !important;
-    grid-column: 2;
-    grid-row: 1;
+  #bottom-nav {
+    max-width: 480px;
+    left: 50% !important;
+    transform: translateX(-50%);
+    right: auto !important;
   }
-
-  #app-main {
-    grid-column: 2;
-    grid-row: 2;
-    overflow-y: auto;
-    max-height: calc(100vh - 64px);
+  #ai-widget { right: calc(50% - 240px + 16px) !important; }
+  #toast-container {
+    left: calc(50% - 240px + 14px) !important;
+    right: calc(50% - 240px + 14px) !important;
   }
-
-  #right-col {
-    display: flex !important;
-    grid-column: 3;
-    grid-row: 1 / 3;
-  }
-
-  #app-footer { grid-column: 1 / 4; }
-  #bottom-nav { display: none !important; }
-  #fab-container { display: none !important; }
-
-  #main-content {
-    padding: 20px 24px 40px;
-    max-width: 100%;
-  }
-
-  #toast-container { top: 72px; }
 }
 
-/* Mobile: main content clears bottom nav */
-@media (max-width: 899px) {
-  #main-content { padding-bottom: 100px; }
-}
+/* Always hide desktop-only chrome — not needed in mobile-only layout */
+#sidebar, #right-col, #desktop-topbar { display: none !important; }
 
 /* =====================================================================
    LEFT SIDEBAR
