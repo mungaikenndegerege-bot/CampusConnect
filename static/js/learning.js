@@ -1,4 +1,4 @@
-// learning.js — Learning Hub for CampusConnect
+// learning.js — Learning Hub for Campusly
 
 (function () {
   let _page = 1;

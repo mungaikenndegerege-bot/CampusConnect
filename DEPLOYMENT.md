@@ -1,4 +1,4 @@
-# CampusConnect web deployment
+# Campusly web deployment
 
 The web app is deployed on Render from this repository. Preserve the existing
 database, upload directory, and `seed.py` build step when changing the service

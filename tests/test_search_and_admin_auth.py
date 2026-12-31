@@ -20,7 +20,7 @@ from app.models import (
 from app.ratelimit import _hits, _lock
 
 
-class CampusConnectWebTestCase(unittest.TestCase):
+class CampuslyWebTestCase(unittest.TestCase):
     def setUp(self):
         with _lock:
             _hits.clear()
@@ -144,7 +144,7 @@ class CampusConnectWebTestCase(unittest.TestCase):
             payload = {
                 'kind': kind,
                 'title': f'{kind} listing',
-                'body': 'A useful CampusConnect listing.',
+                'body': 'A useful Campusly listing.',
                 'author_name': 'Test Student',
                 'options': ['Option A', 'Option B'] if kind == 'polls' else None,
                 'event_date': '2027-01-15' if kind == 'events' else None,

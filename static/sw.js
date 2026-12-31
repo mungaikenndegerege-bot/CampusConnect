@@ -1,4 +1,4 @@
-// CampusConnect Service Worker — network-first, no stale cache
+// Campusly Service Worker — network-first, no stale cache
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => {
   e.waitUntil(

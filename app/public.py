@@ -124,6 +124,7 @@ def post_to_dict(p):
             'title': p.title, 'body': p.body, 'topic': p.topic,
             'created_at': p.created_at.isoformat(), 'section': 'community',
             'comment_count': len(p.comments) if p.comments else 0,
+            'impressions': p.impressions if p.impressions is not None else 0,
             'file_url': f'/api/uploads/{p.file_path}' if p.file_path else None,
             'file_type': p.file_type}
 
@@ -366,6 +367,45 @@ def create_post():
 def get_comments(pid):
     post = Post.query.get_or_404(pid)
     return jsonify([{'id': c.id, 'poster_name': c.poster_name, 'body': c.body, 'created_at': c.created_at.isoformat()} for c in post.comments])
+
+@public_bp.route('/api/posts/<int:pid>/impression', methods=['POST'])
+def record_impression(pid):
+    """Bump impression counter for a post. Fire-and-forget from client."""
+    p = Post.query.filter_by(id=pid, deleted=False).first()
+    if p:
+        try:
+            p.impressions = (p.impressions or 0) + 1
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+    return jsonify({'ok': True})
+
+@public_bp.route('/api/trending')
+def get_trending():
+    """Return up to 6 posts with the most impressions from the last 7 days."""
+    from datetime import timedelta
+    cutoff = datetime.utcnow() - timedelta(days=7)
+    posts = (Post.query
+             .filter(Post.deleted == False, Post.created_at >= cutoff)
+             .order_by(Post.impressions.desc(), Post.created_at.desc())
+             .limit(6)
+             .all())
+    # Fall back to recent posts if nobody has impressions yet
+    if not posts or all((p.impressions or 0) == 0 for p in posts):
+        posts = (Post.query
+                 .filter_by(deleted=False)
+                 .order_by(Post.created_at.desc())
+                 .limit(6)
+                 .all())
+    return jsonify([{
+        'id': p.id,
+        'title': p.title,
+        'topic': p.topic or 'General',
+        'poster_name': p.poster_name,
+        'impressions': p.impressions or 0,
+        'comment_count': len(p.comments) if p.comments else 0,
+        'created_at': p.created_at.isoformat(),
+    } for p in posts])
 
 @public_bp.route('/api/posts/<int:pid>/comments', methods=['POST'])
 def add_comment(pid):

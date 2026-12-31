@@ -50,6 +50,13 @@ def upgrade():
                 sa.Column('owner_token_hash', sa.String(length=64), nullable=True),
             )
 
+    # Add impressions counter to post
+    if 'post' in existing_tables:
+        _add_column_if_missing(
+            'post',
+            sa.Column('impressions', sa.Integer(), nullable=False, server_default='0'),
+        )
+
     db.metadata.create_all(bind=bind)
     for table in db.metadata.sorted_tables:
         if table.name in set(inspect(bind).get_table_names()):

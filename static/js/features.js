@@ -131,7 +131,7 @@ function renderFeatureCard(item) {
   return `<article class="card feature-card">
     <div class="feature-card-heading">
       <span class="feature-card-icon" aria-hidden="true">${feature.icon}</span>
-      <div><div class="poster-name">${escHtml(author || 'CampusConnect community')}</div><div class="post-time">${timeAgo(item.created_at)}</div></div>
+      <div><div class="poster-name">${escHtml(author || 'Campusly community')}</div><div class="post-time">${timeAgo(item.created_at)}</div></div>
     </div>
     <h3 class="card-title">${escHtml(item.title)}</h3>
     <p class="card-body">${escHtml(item.body)}</p>

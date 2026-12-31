@@ -1,4 +1,4 @@
-# CampusConnect administrator guide
+# Campusly administrator guide
 
 ## Access
 

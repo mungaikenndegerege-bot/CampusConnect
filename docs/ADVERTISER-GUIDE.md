@@ -1,4 +1,4 @@
-# CampusConnect advertiser guide
+# Campusly advertiser guide
 
 ## Register
 

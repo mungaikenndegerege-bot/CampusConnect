@@ -2,7 +2,7 @@
 function sharePost(title, text, url) {
   const shareUrl = url || window.location.href;
   if (navigator.share) {
-    navigator.share({ title: title || 'CampusConnect', text: text || '', url: shareUrl })
+    navigator.share({ title: title || 'Campusly', text: text || '', url: shareUrl })
       .catch(() => fallbackShare(shareUrl));
   } else {
     fallbackShare(shareUrl);
@@ -31,7 +31,7 @@ async function renderFeed() {
     const composerHtml = `
       <div class="post-composer" onclick="openCommunityForm()" role="button" tabindex="0" aria-label="Create a post">
         <div class="composer-avatar" aria-hidden="true">${composerLetter}</div>
-        <div class="composer-input-fake">Share something with the CampusConnect community...</div>
+        <div class="composer-input-fake">Share something with the Campusly community...</div>
         <button class="composer-post-btn" onclick="event.stopPropagation();openCommunityForm()" aria-label="Create post">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
           Post
@@ -109,6 +109,8 @@ async function openDetailModal(id, section) {
   openModal('<div class="spinner"></div>');
   try {
     if (section === 'community') {
+      // fire-and-forget impression bump
+      api('POST', `/api/posts/${id}/impression`).catch(() => {});
       const [post, comments] = await Promise.all([
         api('GET', `/api/posts`).then(r => (r.posts || r).find(p => String(p.id) === String(id))),
         api('GET', `/api/posts/${id}/comments`).catch(() => [])
@@ -235,6 +237,7 @@ function renderPostCard(p) {
       <button class="post-action-btn" onclick="event.stopPropagation()">👍 Like</button>
       <button class="post-action-btn" onclick="event.stopPropagation()">💬 Comment</button>
       <button class="post-action-btn" onclick="event.stopPropagation();sharePost('${escHtml(p.title).replace(/'/g,"\\'")}','${escHtml((p.body||'').slice(0,100)).replace(/'/g,"\\'")}',window.location.href)">↗ Share</button>
+      <span class="post-impressions" title="Impressions">👁 ${fmtImpressions(p.impressions || 0)}</span>
     </div>
   </div>`;
 }
@@ -269,4 +272,49 @@ function renderAnnCard(a) {
     <div class="card-body">${escHtml(a.body)}</div>
     <div class="card-meta"><span class="badge">Announcement</span><span style="font-size:0.75rem;color:var(--text-muted)">${timeAgo(a.created_at)}</span><span style="font-size:0.75rem;color:#9ca3af;margin-left:auto">Tap to read →</span></div>
   </div>`;
+}
+
+// ── Impression formatter (X-style: 1.2K, 3.4M) ──────────────────────
+function fmtImpressions(n) {
+  if (!n || n === 0) return '0';
+  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1).replace(/\.0$/, '') + 'M';
+  if (n >= 1_000)     return (n / 1_000).toFixed(1).replace(/\.0$/, '') + 'K';
+  return String(n);
+}
+
+// ── Trending Today strip ─────────────────────────────────────────────
+async function renderTrendingStrip() {
+  const wrap = document.getElementById('trending-wrap');
+  if (!wrap) return;
+  try {
+    const posts = await api('GET', '/api/trending');
+    if (!posts || !posts.length) {
+      wrap.style.display = 'none';
+      return;
+    }
+    wrap.innerHTML = `
+      <div class="trending-strip">
+        <div class="trending-header">
+          <span class="trending-title">🔥 Trending Today</span>
+          <button class="trending-see-all" onclick="navigate('community')">See all →</button>
+        </div>
+        <div class="trending-list">
+          ${posts.map((p, i) => `
+            <div class="trending-item" onclick="openDetailModal(${p.id},'community')" role="button" tabindex="0"
+                 onkeydown="if(event.key==='Enter')openDetailModal(${p.id},'community')">
+              <span class="trending-rank">${i + 1}</span>
+              <div class="trending-body">
+                <div class="trending-item-title">${escHtml(p.title)}</div>
+                <div class="trending-meta">
+                  <span class="trending-topic">${escHtml(p.topic)}</span>
+                  <span class="trending-imp">👁 ${fmtImpressions(p.impressions)}</span>
+                  <span class="trending-cmt">💬 ${p.comment_count}</span>
+                </div>
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  } catch (e) {
+    wrap.style.display = 'none';
+  }
 }

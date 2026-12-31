@@ -1,4 +1,4 @@
-// roommates.js — Roommate Finder for CampusConnect
+// roommates.js — Roommate Finder for Campusly
 
 (function () {
   let _page = 1;

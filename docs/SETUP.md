@@ -1,4 +1,4 @@
-# CampusConnect setup and development
+# Campusly setup and development
 
 ## Requirements
 

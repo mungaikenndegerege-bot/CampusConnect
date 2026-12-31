@@ -18,9 +18,11 @@ class Post(db.Model):
     owner_token_hash = db.Column(db.String(64), nullable=True, index=True)
     flagged = db.Column(db.Boolean, default=False)
     flag_reason = db.Column(db.String(200), nullable=True)
+    impressions = db.Column(db.Integer, default=0, nullable=False, server_default='0')
     comments = db.relationship('Comment', backref='post', lazy=True)
     __table_args__ = (
         db.Index('ix_post_visible_created', 'deleted', 'created_at'),
+        db.Index('ix_post_impressions', 'impressions'),
     )
 
 class Comment(db.Model):
@@ -505,7 +507,7 @@ class FeaturePost(db.Model):
     kind = db.Column(db.String(32), nullable=False, index=True)
     title = db.Column(db.String(160), nullable=False)
     body = db.Column(db.Text, nullable=False)
-    author_name = db.Column(db.String(100), nullable=False, default='CampusConnect community')
+    author_name = db.Column(db.String(100), nullable=False, default='Campusly community')
     contact = db.Column(db.String(160))
     location = db.Column(db.String(160))
     price = db.Column(db.String(80))

@@ -1,4 +1,4 @@
-# CampusConnect API
+# Campusly API
 
 The API uses JSON for normal requests and `multipart/form-data` for image and
 file uploads. Reads and updates commonly return HTTP `200`; creates commonly

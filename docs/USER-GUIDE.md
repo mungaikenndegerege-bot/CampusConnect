@@ -1,8 +1,8 @@
-# CampusConnect user guide
+# Campusly user guide
 
-## Browse CampusConnect
+## Browse Campusly
 
-Open the CampusConnect website in a mobile or desktop browser. Use the bottom
+Open the Campusly website in a mobile or desktop browser. Use the bottom
 navigation to open:
 
 - **Feed** - recent campus activity
@@ -52,7 +52,7 @@ Open **Market**, then **List Item**. Add:
 - Category
 - Optional photo
 
-Meet in a safe public location for transactions. CampusConnect does not process
+Meet in a safe public location for transactions. Campusly does not process
 payments or guarantee listings.
 
 ## Report lost or found items
@@ -90,7 +90,7 @@ Reports are sent to the administrator moderation queue.
 
 On supported mobile browsers:
 
-1. Open CampusConnect.
+1. Open Campusly.
 2. Open the browser menu.
 3. Select **Install App** or **Add to Home screen**.
 

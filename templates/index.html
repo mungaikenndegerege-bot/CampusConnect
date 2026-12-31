@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>CampusConnect | Kila Kitu Made Easy.</title>
-  <meta name="description" content="CampusConnect brings Kenya's student community, marketplace, campus news, and institutions together.">
+  <title>Campusly | Kila Kitu Made Easy.</title>
+  <meta name="description" content="Campusly brings Kenya's student community, marketplace, campus news, and institutions together.">
   <script>
     const savedTheme = localStorage.getItem('cc_theme');
     const themeMode = ['light', 'dark', 'system'].includes(savedTheme) ? savedTheme : 'system';
@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/css/style.css?v=footer-side-1">
+  <link rel="stylesheet" href="/static/css/style.css?v=trending-1">
   <link rel="manifest" href="/static/manifest.json">
   <meta name="theme-color" content="#172554">
   <!-- App icons for all platforms -->
@@ -33,10 +33,10 @@
   <!-- iOS PWA splash / status bar -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="CampusConnect">
+  <meta name="apple-mobile-web-app-title" content="Campusly">
   <!-- Android / Chrome -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="application-name" content="CampusConnect">
+  <meta name="application-name" content="Campusly">
 </head>
 <body>
 <div id="app-shell">
@@ -49,7 +49,7 @@
     <div class="sidebar-brand">
       <div class="sidebar-logo-circle" aria-hidden="true">C</div>
       <div class="sidebar-brand-text">
-        <span class="sidebar-brand-name">CampusConnect</span>
+        <span class="sidebar-brand-name">Campusly</span>
         <span class="sidebar-tagline">Kila Kitu Made Easy.</span>
       </div>
     </div>
@@ -112,7 +112,7 @@
       </button>
       <button class="sidebar-bottom-link" onclick="openInfoModal('about')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        About CampusConnect
+        About Campusly
       </button>
       <!-- Desktop theme control -->
       <div style="padding: 8px 12px 4px; display:flex; align-items:center; gap:8px;">
@@ -134,7 +134,7 @@
   <div id="desktop-topbar" aria-label="Top bar">
     <div class="desktop-search-wrap search-wrap">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input id="desktop-search-input" type="search" placeholder="Search anything on CampusConnect..." autocomplete="off" aria-label="Search CampusConnect">
+      <input id="desktop-search-input" type="search" placeholder="Search anything on Campusly..." autocomplete="off" aria-label="Search Campusly">
       <div id="desktop-search-results" class="search-results-panel" style="display:none"></div>
     </div>
     <div class="topbar-right">
@@ -153,11 +153,11 @@
   <!-- ═══════════════════════════════════════════════
        MOBILE TOP BAR
        ═══════════════════════════════════════════════ -->
-  <header id="top-bar" aria-label="CampusConnect header">
+  <header id="top-bar" aria-label="Campusly header">
     <div class="mobile-brand">
       <div class="mobile-logo-circle" aria-hidden="true">C</div>
       <div class="mobile-brand-text">
-        <span class="mobile-brand-name">CampusConnect</span>
+        <span class="mobile-brand-name">Campusly</span>
         <span class="mobile-brand-tagline">Kila Kitu Made Easy.</span>
       </div>
     </div>
@@ -176,7 +176,7 @@
   <!-- Mobile search bar (below top-bar) -->
   <div id="mobile-search-bar">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-    <label class="sr-only" for="platform-search-input">Search CampusConnect</label>
+    <label class="sr-only" for="platform-search-input">Search Campusly</label>
     <div class="search-wrap" style="flex:1;position:relative">
       <input id="platform-search-input" type="search" placeholder="Search posts, marketplace, news…" autocomplete="off" style="width:100%">
       <div id="mobile-search-results" class="search-results-panel" style="display:none"></div>
@@ -197,15 +197,18 @@
     <!-- Feature shortcuts (shown on desktop home) -->
     <div id="shortcuts-wrap"></div>
 
+    <!-- Trending Today strip (populated by renderTrendingStrip in feed.js) -->
+    <div id="trending-wrap"></div>
+
     <!-- Welcome panel (mobile / legacy path) -->
-    <section class="welcome-panel" aria-label="Welcome to CampusConnect" id="welcome-panel" style="display:none">
+    <section class="welcome-panel" aria-label="Welcome to Campusly" id="welcome-panel" style="display:none">
       <div class="welcome-copy">
         <span class="welcome-eyebrow">YOUR CAMPUS, CONNECTED</span>
         <h2>Everything campus.<br><span>All in one place.</span></h2>
         <p>Meet your community, find what you need, and make your next move.</p>
       </div>
       <div class="platform-search" id="welcome-search">
-        <label class="sr-only" for="platform-search-input-dup">Search CampusConnect</label>
+        <label class="sr-only" for="platform-search-input-dup">Search Campusly</label>
         <input id="platform-search-input-dup" type="search" placeholder="Search posts, marketplace, news, institutions..." autocomplete="off">
         <button id="platform-search-button-dup" type="button">Search</button>
       </div>
@@ -214,7 +217,7 @@
     <!-- Advertise strip (mobile) -->
     <div id="adsense-slot" class="advertise-strip" style="display:none">
       <span class="advertise-icon" aria-hidden="true">✦</span>
-      <span><strong>Reach students across Kenya.</strong> Advertise with CampusConnect.</span>
+      <span><strong>Reach students across Kenya.</strong> Advertise with Campusly.</span>
       <a href="/advertiser">Explore advertising</a>
     </div>
 
@@ -249,7 +252,7 @@
     <!-- Advertise card -->
     <div class="advertise-card">
       <div class="advertise-card-icon" aria-hidden="true">📣</div>
-      <h3>Advertise with CampusConnect</h3>
+      <h3>Advertise with Campusly</h3>
       <p>Reach 100,000+ Kenyan students monthly!</p>
       <a href="/advertiser" class="advertise-card-btn">Get Started →</a>
     </div>
@@ -333,8 +336,8 @@
   <div class="footer-inner">
     <div class="footer-brand-col">
       <div class="footer-logo">
-        <img src="/static/icons/icon-192.png" alt="CampusConnect" style="width:36px;height:36px;border-radius:8px">
-        <span class="footer-brand-name">CampusConnect</span>
+        <img src="/static/icons/icon-192.png" alt="Campusly" style="width:36px;height:36px;border-radius:8px">
+        <span class="footer-brand-name">Campusly</span>
       </div>
       <p class="footer-tagline">Kila Kitu Made Easy.</p>
       <p class="footer-desc">Kenya's digital campus ecosystem connecting students across universities, polytechnics and colleges.</p>
@@ -366,15 +369,15 @@
     </div>
   </div>
   <div class="footer-bottom">
-    <p>&copy; 2026 CampusConnect. All rights reserved. Kila Kitu Made Easy.</p>
+    <p>&copy; 2026 Campusly. All rights reserved. Kila Kitu Made Easy.</p>
   </div>
 </footer>
 
 <!-- ═══════════════════════════════════════════════
      SCRIPTS
      ═══════════════════════════════════════════════ -->
-<script src="/static/js/app.js?v=btn-home-1"></script>
-<script src="/static/js/feed.js?v=high-impact-1"></script>
+<script src="/static/js/app.js?v=trending-1"></script>
+<script src="/static/js/feed.js?v=trending-1"></script>
 <script src="/static/js/community.js?v=high-impact-1"></script>
 <script src="/static/js/marketplace.js?v=high-impact-1"></script>
 <script src="/static/js/lostandfound.js?v=high-impact-1"></script>

@@ -1,5 +1,5 @@
 /**
- * CampusConnect Advertiser Portal SPA
+ * Campusly Advertiser Portal SPA
  * Screens: login/register → dashboard → campaigns → new-campaign → campaign-detail → settings
  */
 'use strict';

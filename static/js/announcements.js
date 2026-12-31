@@ -4,7 +4,7 @@ async function renderAnnouncements() {
   try {
     const items = await api('GET', '/api/announcements');
     let html = '<div class="section-header"><h2 class="section-title">&#128226; Announcements</h2></div>';
-    html += '<div style="background:#f0f4ff;border:1px solid #c7d2fe;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:0.88rem;color:#3730a3">&#128226; Official announcements are posted by CampusConnect administrators.</div>';
+    html += '<div style="background:#f0f4ff;border:1px solid #c7d2fe;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:0.88rem;color:#3730a3">&#128226; Official announcements are posted by Campusly administrators.</div>';
     if (!items.length) {
       html += '<div class="empty-state"><div class="empty-icon">&#128226;</div><p>No announcements yet.</p></div>';
       mc.innerHTML = html;

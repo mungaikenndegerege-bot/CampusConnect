@@ -1,4 +1,4 @@
-Icons directory for CampusConnect PWA.
+Icons directory for Campusly PWA.
 
 Place the following PNG icon files here for full PWA install support:
   - icon-192.png  (192x192 pixels)

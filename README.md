@@ -1,6 +1,6 @@
-# CampusConnect
+# Campusly
 
-CampusConnect is a Kenyan student community platform for community discussions,
+Campusly is a Kenyan student community platform for community discussions,
 institution communities, marketplace listings, lost-and-found reports,
 announcements, and advertising campaigns. It is implemented as a Flask PWA and
 can be installed or used in a mobile or desktop browser.
@@ -77,8 +77,8 @@ and password. See [setup](docs/SETUP.md) for details.
 |---|---|
 | `SECRET_KEY` | Flask signing and content-owner token secret; use a stable, strong random value |
 | `DATABASE_URL` | SQLAlchemy database URL |
-| `ADMIN_USERNAME` | CampusConnect administrator username |
-| `ADMIN_PASSWORD` | CampusConnect administrator password |
+| `ADMIN_USERNAME` | Campusly administrator username |
+| `ADMIN_PASSWORD` | Campusly administrator password |
 | `STORAGE_BACKEND` | `local` for development or `supabase` for hosted uploads |
 | `SUPABASE_URL` | Required when using Supabase Storage |
 | `SUPABASE_SERVICE_ROLE_KEY` | Backend-only key required for Supabase Storage |

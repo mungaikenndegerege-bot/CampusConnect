@@ -1,4 +1,4 @@
-# CampusConnect deployment guide
+# Campusly deployment guide
 
 ## Status and prerequisites
 

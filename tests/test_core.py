@@ -11,7 +11,7 @@ from app.models import Institution
 from app.storage import StorageValidationError, upload_asset
 
 
-class CampusConnectApiTests(unittest.TestCase):
+class CampuslyApiTests(unittest.TestCase):
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
         database_path = os.path.join(self.temp_dir.name, 'test.db')

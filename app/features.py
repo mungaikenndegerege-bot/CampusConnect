@@ -159,7 +159,7 @@ def create_feature():
     if kind in ('confessions', 'polls', 'lost_documents'):
         fields['contact'] = ''
     if kind == 'lost_documents':
-        fields['author_name'] = fields['author_name'] or 'CampusConnect community'
+        fields['author_name'] = fields['author_name'] or 'Campusly community'
     if kind == 'confessions':
         fields['author_name'] = 'Anonymous'
 
@@ -192,7 +192,7 @@ def create_feature():
         kind=kind,
         title=fields['title'],
         body=fields['body'],
-        author_name=fields['author_name'] or 'CampusConnect community',
+        author_name=fields['author_name'] or 'Campusly community',
         contact=fields['contact'] or None,
         location=fields['location'] or None,
         price=fields['price'] or None,
@@ -315,7 +315,7 @@ def study_assistant():
             {
                 'role': 'system',
                 'content': (
-                    'You are CampusConnect Study Assistant, a supportive tutor. Explain ideas clearly '
+                    'You are Campusly Study Assistant, a supportive tutor. Explain ideas clearly '
                     'in steps, ask a short check-for-understanding question when helpful, and encourage '
                     'learning rather than completing dishonest exam submissions. State uncertainty and '
                     'never invent sources.'

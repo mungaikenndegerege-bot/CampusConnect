@@ -1,4 +1,4 @@
-// account.js — Optional account UI for CampusConnect
+// account.js — Optional account UI for Campusly
 
 function getAccountToken() {
   return localStorage.getItem('cc_account_token');
@@ -352,7 +352,7 @@ function openReportModal(contentType, contentId) {
   openModal(`
     <div style="max-width:320px;margin:0 auto">
       <h3 style="margin-bottom:12px">🚩 Report Content</h3>
-      <p style="font-size:0.85rem;color:#6b7280;margin-bottom:14px">Help keep CampusConnect safe by reporting inappropriate content.</p>
+      <p style="font-size:0.85rem;color:#6b7280;margin-bottom:14px">Help keep Campusly safe by reporting inappropriate content.</p>
       <div style="margin-bottom:12px">
         <label style="font-size:0.85rem;font-weight:600">Reason</label>
         <select id="report-reason" class="form-input" style="margin-top:4px">

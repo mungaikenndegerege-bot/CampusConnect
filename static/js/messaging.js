@@ -1,4 +1,4 @@
-// messaging.js — Private Messaging for CampusConnect (polling-based)
+// messaging.js — Private Messaging for Campusly (polling-based)
 
 (function () {
   let _pollTimer = null;

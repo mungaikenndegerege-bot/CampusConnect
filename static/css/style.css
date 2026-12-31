@@ -1,5 +1,5 @@
-﻿/* =====================================================================
-   CampusConnect – Dark Navy Theme
+/* =====================================================================
+   Campusly – Dark Navy Theme
    Phase 3: Dark mode + category grouping
    ===================================================================== */
 
@@ -983,6 +983,17 @@ select:focus-visible {
 }
 .post-action-btn:hover { background: rgba(8,123,255,0.12); border-color: #087BFF; color: #087BFF; }
 .post-action-btn.liked { color: #EF4444; border-color: #EF4444; background: rgba(239,68,68,0.06); }
+/* Impression counter — X-style, right-aligned in action bar */
+.post-impressions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: #A9B8D0;
+  white-space: nowrap;
+  user-select: none;
+}
 .post-three-dot {
   margin-left: auto;
   width: 28px;
@@ -2362,6 +2373,97 @@ select:focus-visible {
   .icon-tile-label { font-size: 0.62rem; }
   .icon-tile { padding: 10px 4px; }
   .icon-grid { gap: 8px; padding: 12px; }
+}
+
+/* ── TRENDING TODAY STRIP ─────────────────────────────────────────── */
+.trending-strip {
+  background: #10264B;
+  border: 1px solid #1D3D6B;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin: 12px 14px 0;
+}
+.trending-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.trending-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: white;
+  letter-spacing: 0.01em;
+}
+.trending-see-all {
+  background: none;
+  border: none;
+  color: #087BFF;
+  font-size: 0.78rem;
+  cursor: pointer;
+  padding: 0;
+}
+.trending-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.trending-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 6px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.trending-item:hover, .trending-item:focus {
+  background: rgba(8,123,255,0.09);
+  outline: none;
+}
+.trending-rank {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #1D3D6B;
+  min-width: 20px;
+  text-align: center;
+  margin-top: 1px;
+}
+.trending-item:nth-child(1) .trending-rank { color: #FFA500; }
+.trending-item:nth-child(2) .trending-rank { color: #A9B8D0; }
+.trending-item:nth-child(3) .trending-rank { color: #CD7F32; }
+.trending-body { flex: 1; min-width: 0; }
+.trending-item-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: white;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 3px;
+}
+.trending-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.72rem;
+  color: #A9B8D0;
+}
+.trending-topic {
+  background: rgba(8,123,255,0.15);
+  color: #20BFFF;
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+.trending-imp, .trending-cmt {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+@media (min-width: 900px) {
+  .trending-strip { margin: 12px 0 0; }
 }
 
 /* ── BUTTON HOMEPAGE ──────────────────────────────────────────────── */
