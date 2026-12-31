@@ -131,8 +131,10 @@ function navigate(section) {
   // Hide/show hero + shortcuts only on feed section
   const heroWrap = document.getElementById('hero-banner-wrap');
   const shortcutsWrap = document.getElementById('shortcuts-wrap');
+  const trendingWrap = document.getElementById('trending-wrap');
   if (heroWrap) heroWrap.style.display = section === 'feed' ? '' : 'none';
   if (shortcutsWrap) shortcutsWrap.style.display = section === 'feed' ? '' : 'none';
+  if (trendingWrap) trendingWrap.style.display = section === 'feed' ? '' : 'none';
 
   const renders = {
     feed: renderHomeDashboard,
@@ -175,7 +177,7 @@ async function searchPlatform() {
       : '<div class="empty-state"><div class="empty-icon" aria-hidden="true">⌕</div><p>No matches yet. Try another search.</p></div>';
     openModal(`
       <section class="search-modal" aria-labelledby="search-results-title">
-        <p class="welcome-eyebrow">CAMPUSCONNECT SEARCH</p>
+        <p class="welcome-eyebrow">CAMPUSLY SEARCH</p>
         <h2 id="search-results-title">Results for “${escHtml(query)}”</h2>
         <p class="search-summary">${results.length} ${results.length === 1 ? 'result' : 'results'} across posts, listings, news, and institutions.</p>
         ${content}
@@ -252,12 +254,24 @@ function showOpeningConfetti() {
   }
 }
 
-// ── Homepage: logo + buttons only ────────────────────────────────────
+// ── Homepage: logo + buttons only (mobile) / feed (desktop) ─────────
 function renderHomeDashboard() {
   const mc = document.getElementById('main-content');
   if (!mc) return;
 
-  // Also hide hero and shortcuts wraps on this view
+  // On desktop (≥900 px) the sidebar handles navigation — just render the feed
+  if (window.innerWidth >= 900) {
+    const hw = document.getElementById('hero-banner-wrap');
+    const sw = document.getElementById('shortcuts-wrap');
+    const tw = document.getElementById('trending-wrap');
+    if (hw) hw.style.display = '';
+    if (sw) sw.style.display = '';
+    if (tw) tw.style.display = '';
+    if (typeof renderFeed === 'function') renderFeed();
+    return;
+  }
+
+  // Mobile: hide hero/shortcuts (they're above main-content) and show button grid
   const hw = document.getElementById('hero-banner-wrap');
   const sw = document.getElementById('shortcuts-wrap');
   if (hw) hw.style.display = 'none';
