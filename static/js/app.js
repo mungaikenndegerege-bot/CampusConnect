@@ -254,12 +254,24 @@ function showOpeningConfetti() {
   }
 }
 
-// ── Homepage: logo + buttons (same on all screen sizes) ──────────────
+// ── Homepage: logo + buttons only (mobile) / feed (desktop) ─────────
 function renderHomeDashboard() {
   const mc = document.getElementById('main-content');
   if (!mc) return;
 
-  // Always hide hero/shortcuts wraps — this view IS the home launcher
+  // On desktop (≥900 px) the sidebar handles navigation — just render the feed
+  if (window.innerWidth >= 900) {
+    const hw = document.getElementById('hero-banner-wrap');
+    const sw = document.getElementById('shortcuts-wrap');
+    const tw = document.getElementById('trending-wrap');
+    if (hw) hw.style.display = '';
+    if (sw) sw.style.display = '';
+    if (tw) tw.style.display = '';
+    if (typeof renderFeed === 'function') renderFeed();
+    return;
+  }
+
+  // Mobile: hide hero/shortcuts (they're above main-content) and show button grid
   const hw = document.getElementById('hero-banner-wrap');
   const sw = document.getElementById('shortcuts-wrap');
   if (hw) hw.style.display = 'none';
