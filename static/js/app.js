@@ -254,16 +254,28 @@ function showOpeningConfetti() {
   }
 }
 
-// ── Homepage: logo + buttons (all screen sizes) ──────────────────────
+// ── Homepage: icon grid + feed (desktop) / logo + buttons (mobile) ───
 function renderHomeDashboard() {
   const mc = document.getElementById('main-content');
   if (!mc) return;
 
-  // Hide hero/shortcuts wraps — the button grid IS the home screen
   const hw = document.getElementById('hero-banner-wrap');
   const sw = document.getElementById('shortcuts-wrap');
+  const tw = document.getElementById('trending-wrap');
+
+  if (window.innerWidth >= 900) {
+    // Desktop: show the shortcuts icon grid above main-content, render feed below
+    if (hw) hw.style.display = '';
+    if (sw) sw.style.display = '';
+    if (tw) tw.style.display = '';
+    if (typeof renderFeed === 'function') renderFeed();
+    return;
+  }
+
+  // Mobile: hide the shortcuts wrap (button grid goes in main-content instead)
   if (hw) hw.style.display = 'none';
   if (sw) sw.style.display = 'none';
+  if (tw) tw.style.display = 'none';
 
   const buttons = [
     { icon: '💬', label: 'Community',    section: 'community' },
